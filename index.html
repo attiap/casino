@@ -1,127 +1,739 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Lucky Lantern Casino</title>
-<meta name="claude:search" content="A play-money casino game with slots, blackjack, roulette, baccarat, craps, video poker and a prize wheel. Players bet pretend chips and buy food and winning boosts in a shop. Plum and brass styling.">
-<link href="https://fonts.googleapis.com/css2?family=Limelight&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Velvet Room Casino</title>
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=DM+Sans:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#f3edf5;--panel:#fff;--ink:#2a1633;--brass:#8a5d0a;--line:#cdbbd3}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1e0f27;--panel:#31193e;--ink:#f6eee0;--brass:#e8b64c;--line:#5b3a6b}}
-:root[data-theme=dark]{color-scheme:dark;--bg:#1e0f27;--panel:#31193e;--ink:#f6eee0;--brass:#e8b64c;--line:#5b3a6b}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
-main{max-width:760px;margin:auto;padding:16px}
-h1,h2{font-family:Limelight,Georgia,serif;color:var(--brass);margin:6px 0}
-button,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:3px}
-button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
-.on{border:2px solid var(--brass)}
-.chip{border-radius:50%;width:58px;height:58px;border:5px dashed #fff;color:#fff;background:#b3263e;padding:0;font-weight:700}
-#table{background:var(--panel);border-radius:14px;padding:16px;min-height:240px;text-align:center}
-.big{font-size:46px;margin:12px}
-.card{display:inline-block;background:#fff;color:#111;border:1px solid #999;border-radius:7px;padding:14px 8px;margin:3px;min-width:42px;font-size:22px}
-.red{color:#c0142f}
-#msg{min-height:24px;font-weight:700;color:var(--brass);text-align:center}
-</style></head><body><main>
-<h1>Lucky Lantern Casino</h1>
-<div id="stats"></div>
-<nav id="nav"></nav>
-<div id="betbar">Bet <b id="bet"></b> <span id="chips"></span></div>
-<p id="msg" aria-live="polite"></p>
-<section id="table"></section>
-<p><small>Pretend chips only. No real money in or out. <button id="reset">Start over</button></small></p>
+:root{--felt:#0f3d33;--ink:#07211b;--brass:#e0a93b;--ivory:#f4ebd6;--ruby:#c22d38;--panel:#134a3e;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--ivory);font:500 16px/1.4 "DM Sans",system-ui,sans-serif;display:flex;justify-content:center}
+#app{width:100%;max-width:480px;height:100%;display:flex;flex-direction:column;background:radial-gradient(ellipse at 50% 30%,var(--felt),var(--ink) 120%);position:relative;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;gap:8px}
+h1{font:400 23px "Abril Fatface",Georgia,serif;margin:0;color:var(--brass)}
+.hl,.hr{display:flex;align-items:center;gap:8px}
+.ibtn{background:var(--ink);border:2px solid var(--brass);color:var(--ivory);border-radius:50%;width:36px;height:36px;display:grid;place-items:center;font-size:16px;padding:0}
+#balw{position:relative}
+#bal{font:700 20px "DM Sans",sans-serif;background:var(--ink);border:2px solid var(--brass);border-radius:30px;padding:4px 14px;min-width:96px;text-align:center}
+.bpop{position:absolute;right:8px;top:100%;font:700 15px "DM Sans",sans-serif;pointer-events:none;z-index:15;animation:fup .95s ease-out forwards}
+.bpop.p{color:#7dffb0}.bpop.n{color:#ff8a8f}
+@keyframes fup{0%{transform:translateY(0);opacity:1}100%{transform:translateY(-28px);opacity:0}}
+main{flex:1;overflow-y:auto;padding:4px 16px 18px}
+section{display:none}section.on{display:block}
+h2{font:400 28px "Abril Fatface",Georgia,serif;margin:6px 0 2px}
+.sub{opacity:.75;margin:0 0 12px;font-size:13.5px}
+.msg{min-height:44px;text-align:center;font-weight:700;font-size:17px;margin:10px 0}
+.win{color:var(--brass)}.lose{color:#ff8a8f}
+.chips{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:6px 0}
+.chip{width:54px;height:54px;border-radius:50%;border:4px dashed var(--ivory);background:var(--chip,var(--ruby));color:var(--ivory);font:700 14px "DM Sans";box-shadow:0 0 0 3px var(--chip,var(--ruby));transition:transform .15s}
+.chip.sel{background:var(--brass);color:var(--ink);box-shadow:0 0 0 3px var(--brass);transform:translateY(-4px)}
+.chip.cu{font-size:11px}
+.chip.pc{background:var(--brass);color:var(--ink);box-shadow:0 0 0 3px var(--brass);transform:none;display:grid;place-items:center}
+.qbet{display:flex;gap:6px;margin:6px 0}
+.qbet button{flex:1;padding:7px 4px;border-radius:10px;border:1.5px solid #e0a93b88;background:var(--ink);color:var(--ivory);font-size:13px}
+.qbet button:active{background:var(--brass);color:var(--ink)}
+#buffs{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:2px 0 6px}#buffs:empty{display:none}
+.bf{font:700 12px "DM Sans";background:var(--ink);border:1.5px solid var(--brass);color:var(--brass);padding:2px 10px;border-radius:20px}
+button{font:700 16px "DM Sans",sans-serif;cursor:pointer}
+.big{width:100%;padding:15px;border:0;border-radius:14px;background:var(--brass);color:var(--ink);font-size:18px;transition:opacity .15s,transform .1s}
+.big:active:not(:disabled){transform:scale(.98)}
+.big:disabled,.opt:disabled,.qbet button:disabled,.chip:disabled{opacity:.4;cursor:default}
+.row{display:flex;gap:8px;margin:8px 0}.row>*{flex:1}
+.opt{padding:11px 6px;border-radius:12px;border:2px solid var(--brass);background:transparent;color:var(--ivory);font-size:15px}
+.opt.sel{background:var(--brass);color:var(--ink)}
+.reels{display:flex;gap:10px;justify-content:center;background:var(--ink);border:4px solid var(--brass);border-radius:18px;padding:16px 10px}
+.reel{width:30%;aspect-ratio:3/4;background:var(--ivory);border-radius:10px;display:grid;place-items:center;font-size:54px;transition:box-shadow .2s,transform .2s}
+.reel.spin{animation:b .11s infinite;filter:blur(1.5px)}@keyframes b{50%{transform:translateY(6px)}}
+.reel.win-r{box-shadow:0 0 0 4px var(--brass),0 0 18px var(--brass);transform:scale(1.04)}
+.pay{font-size:13px;opacity:.75;text-align:center}
+.hand{display:flex;gap:6px;flex-wrap:wrap;min-height:86px;align-items:center}
+.card{width:58px;height:84px;background:var(--ivory);color:#111;border-radius:8px;position:relative;display:grid;place-items:center;box-shadow:0 3px 8px #0009;user-select:none}
+.card.lg{width:106px;height:152px;border-radius:12px;margin:10px auto}
+.card.lg .c-tl,.card.lg .c-br{font-size:20px;top:8px;left:10px}.card.lg .c-br{top:auto;left:auto;bottom:8px;right:10px}.card.lg .c-mid{font-size:48px}
+.card.r{color:var(--ruby)}
+.card .c-tl{position:absolute;top:4px;left:5px;font:700 13px/1 "DM Sans";text-align:center}
+.card .c-br{position:absolute;bottom:4px;right:5px;font:700 13px/1 "DM Sans";transform:rotate(180deg);text-align:center}
+.card .c-mid{font-size:26px;line-height:1}
+.card.back{background:repeating-linear-gradient(45deg,var(--cb1,#c22d38) 0 6px,var(--cb2,#8f1d26) 6px 12px);border:2px solid var(--ivory)}
+.card.back *{display:none}
+.card.new{animation:dealin .28s ease-out}@keyframes dealin{from{transform:translate(100px,-80px) rotate(14deg);opacity:0}}
+.lbl{font-size:14px;opacity:.85;margin-top:8px;font-weight:700}
+.rw-wrap{position:relative;width:210px;height:210px;margin:8px auto}
+.rw-ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border-left:9px solid transparent;border-right:9px solid transparent;border-top:16px solid var(--brass);z-index:3;filter:drop-shadow(0 2px 3px #000)}
+#rwc{width:210px;height:210px;border-radius:50%;border:6px solid var(--brass);display:block;box-shadow:0 6px 20px #0008}
+.rw-mid{position:absolute;inset:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;background:var(--ink);border:3px solid var(--brass);display:grid;place-items:center;font:400 26px "Abril Fatface";z-index:2}
+.rw-mid.R{background:var(--ruby)}.rw-mid.B{background:#151515}.rw-mid.G{background:#1f8a4c}
+.hist{display:flex;gap:5px;justify-content:center;flex-wrap:wrap;min-height:26px;margin:6px 0}
+.pill{padding:2px 8px;border-radius:20px;font:700 12px "DM Sans";background:var(--panel);border:1px solid #ffffff22}
+.pill.R{background:var(--ruby)}.pill.B{background:#1a1a1a}.pill.G{background:#1f8a4c}.pill.hi{background:#1f8a4c;color:#fff}.pill.lo{background:#6e1d25;color:#ffd2d5}
+.dice{display:flex;gap:16px;justify-content:center;font-size:80px;margin:10px 0;line-height:1}
+.refill{display:none;margin:8px 0;background:var(--ruby);color:var(--ivory)}
+.big-n{font:400 76px/1 "Abril Fatface",Georgia,serif;text-align:center;margin:6px 0;color:var(--brass)}
+#rn.win,#cn.win{color:#7dffb0}#rn.lose,#cn.lose{color:#ff8a8f}
+input[type=range]{width:100%;accent-color:var(--brass);height:36px}.tg{text-align:center;font-size:14px;opacity:.85}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gt{padding:15px 8px;border:2px solid var(--brass);border-radius:16px;background:var(--panel);color:var(--ivory);text-align:center;transition:transform .1s}
+.gt b{display:block;font-size:40px;line-height:1.15}.gt span{display:block;font:400 20px "Abril Fatface",Georgia,serif}.gt small{display:block;font:500 12px "DM Sans",sans-serif;opacity:.7;margin-top:2px}
+.gt:active{transform:scale(.96)}
+#back{display:none;background:none;border:2px solid var(--brass);color:var(--brass);border-radius:30px;padding:5px 12px;font-size:14px}
+.mg{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.tile{aspect-ratio:1;border-radius:10px;border:2px solid var(--brass);background:var(--panel);font-size:26px;color:var(--ivory);padding:0;transition:transform .1s}
+.tile:active:not(:disabled){transform:scale(.93)}.tile.hit{background:var(--ruby)}.tile.dim{opacity:.35}
+.spot{width:72px;height:72px;margin:6px auto;border:2px dashed var(--brass);border-radius:50%;display:grid;place-items:center}
+.spot:empty::before{content:"Bet";font-size:13px;opacity:.6}
+.scw{position:relative;border:4px solid var(--brass);border-radius:16px;overflow:hidden;background:var(--ivory)}
+.scg{display:grid;grid-template-columns:repeat(3,1fr)}
+.scg div{aspect-ratio:1.2;display:grid;place-items:center;font-size:46px;border:1px solid #0002;color:#111}.scg .w{background:#ffd76a}
+#scv{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+#crc,#fcv{width:100%;background:var(--ink);border:2px solid var(--brass);border-radius:14px;display:block;margin:6px 0}
+#crc{height:165px}#fcv{height:175px}
+#freelwrap{display:none;background:var(--panel);border:2px solid var(--brass);border-radius:14px;padding:10px 12px;margin:8px 0;text-align:center}
+.fmeter{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:12px;font-weight:700}
+.fmeter span{width:58px;text-align:left;opacity:.85}
+.ftrack{flex:1;height:14px;background:var(--ink);border:1.5px solid #e0a93b88;border-radius:10px;overflow:hidden}
+.ffill{height:100%;width:0%;transition:width .05s linear;border-radius:10px}
+#fpfill{background:linear-gradient(90deg,#e0a93b,#7dffb0)}
+#ftfill{background:#1f8a4c}
+#freelb{width:156px;height:156px;margin:8px auto 2px;display:block;touch-action:none;cursor:grab;user-select:none}
+#freelb:active{cursor:grabbing}
+.fhint{font-size:12px;opacity:.8;margin:2px 0 0}
+.flog{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+.fcard{background:var(--panel);border:1.5px solid #e0a93b66;border-radius:10px;padding:7px 4px;text-align:center;font-size:12px}
+.fcard b{display:block;font-size:24px;line-height:1.2}.fcard small{opacity:.75;display:block}.fcard.lk{opacity:.35}
+.it{display:flex;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff22}
+.it i{width:40px;height:40px;border-radius:10px;border:2px solid var(--ivory);flex:none;display:grid;place-items:center;font-size:22px;font-style:normal}
+.it i::before{content:var(--e)}.it div{flex:1}.it b{display:block}.it small{opacity:.72;font-size:12.5px}
+.it button{flex:none;width:100px;padding:8px 4px;font-size:14px}
+#shl h3,#fish h3{font:400 20px "Abril Fatface",Georgia,serif;margin:14px 0 4px;color:var(--brass)}
+#cust{margin:0 0 8px}
+#cin{flex:2;min-width:0;padding:11px;border-radius:12px;border:2px solid var(--brass);background:var(--ink);color:var(--ivory);font:700 16px "DM Sans",sans-serif}
+#cov{position:fixed;inset:0;z-index:20;background:#000d;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;overflow:hidden}
+#cbx{font-size:125px;line-height:1}#cbx.shake{animation:shk .45s infinite}#cbx.pop{animation:pop .6s}
+@keyframes shk{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg) scale(1.06)}75%{transform:rotate(12deg) scale(1.06)}}
+@keyframes pop{0%{transform:scale(.3)}60%{transform:scale(1.45)}100%{transform:scale(1)}}
+#cmsg{font:400 36px "Abril Fatface",Georgia,serif;color:var(--brass);text-align:center;min-height:46px}
+#cok{max-width:260px}
+#m9{position:sticky;bottom:0;background:var(--ink);border:2px solid var(--brass);border-radius:12px;padding:10px;margin:10px 0 0}#m9:empty{display:none}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}
+.scard{background:var(--panel);border:2px solid var(--brass);border-radius:14px;padding:14px 10px;text-align:center}
+.scard b{display:block;font:400 26px "Abril Fatface",Georgia,serif;color:var(--brass)}.scard small{opacity:.75;font-size:13px}
+@media (prefers-reduced-motion:reduce){.reel.spin,.card.new,.bpop{animation:none}}
+@media (min-width:900px){#app{max-width:960px}#grid{grid-template-columns:repeat(4,1fr)}section:not(#hub),#betbar,.refill{max-width:560px;margin-left:auto;margin-right:auto}#hub{max-width:860px;margin:auto}}
+#daily{margin:0 0 12px}.keys{font-size:12px;opacity:.6;text-align:center}
+</style></head><body><div id="app">
+<header>
+  <div class="hl"><button id="back">‹ Lobby</button><h1>Velvet Room</h1></div>
+  <div class="hr">
+    <button class="ibtn" id="mute" title="Toggle sound">🔊</button>
+    <div id="balw"><div id="bal">$1,000</div></div>
+  </div>
+</header>
+<main>
+<div id="betbar" style="display:none">
+  <div class="chips" id="chips"></div>
+  <div class="qbet"><button id="qhalf">½</button><button id="qdbl">2×</button><button id="qmax">Max</button></div>
+  <div id="buffs"></div>
+  <div class="row" id="cust" style="display:none"><input id="cin" type="number" inputmode="numeric" min="1" placeholder="Enter any amount"><button class="opt" id="cset">Set bet</button></div>
+</div>
+<button class="big refill" id="refill">Out of chips? Take $1,000</button>
+
+<section id="hub" class="on"><h2>Choose your game</h2><p class="sub" id="hubsub">Play chips only. Your balance carries across every table.</p><div class="grid" id="grid"></div></section>
+
+<section id="slots"><h2>Slots</h2><p class="sub">Match three symbols. Two cherries pay 2×.</p>
+<div class="reels"><div class="reel">🍒</div><div class="reel">🔔</div><div class="reel">💎</div></div>
+<div class="msg" id="m0">Pick a bet and pull.</div>
+<button class="big" id="spin">Spin</button>
+<p class="pay">🍒 5× · 🍋 8× · 🔔 12× · 💎 25× · 7️⃣ 50×</p></section>
+
+<section id="bj"><h2>Blackjack</h2><p class="sub">Beat the dealer to 21. Blackjack pays 3 to 2.</p>
+<div class="lbl">Dealer <span id="dv"></span></div><div class="hand" id="dh"></div>
+<div class="lbl">You <span id="pv"></span></div><div class="hand" id="ph"></div>
+<div class="spot" id="spot"></div>
+<div class="msg" id="m1">Place a bet and deal.</div>
+<button class="big" id="deal">Deal</button>
+<div class="row" id="acts" style="display:none"><button class="opt" id="hit">Hit</button><button class="opt" id="stand">Stand</button><button class="opt" id="dbl">Double</button></div></section>
+
+<section id="rl"><h2>Roulette</h2><p class="sub">European wheel. Even bets pay 2×, Green 0 pays 36×.</p>
+<div class="rw-wrap"><div class="rw-ptr"></div><canvas id="rwc" width="210" height="210"></canvas><div class="rw-mid G" id="wh">0</div></div>
+<div class="hist" id="rhist"></div>
+<div class="row"><button class="opt" data-b="R">Red</button><button class="opt" data-b="B">Black</button><button class="opt" data-b="G">Green 0</button></div>
+<div class="row"><button class="opt" data-b="odd">Odd</button><button class="opt" data-b="even">Even</button></div>
+<div class="row"><button class="opt" data-b="lo">1–18</button><button class="opt" data-b="hi">19–36</button></div>
+<div class="msg" id="m2">Choose where to bet.</div>
+<button class="big" id="roll">Spin the wheel</button></section>
+
+<section id="hl"><h2>Hi-Lo</h2><p class="sub">Guess if the next card is higher or lower (A=1, K=13). Chain wins and cash out any time. Ties lose.</p>
+<div id="hlcard"><div class="card lg back"></div></div>
+<div class="hist" id="hlhist"></div>
+<div class="row" id="hlacts" style="display:none"><button class="opt" id="hlhi">Higher</button><button class="opt" id="hllo">Lower</button></div>
+<div class="msg" id="m10">Place a bet and start.</div>
+<button class="big" id="hlgo">Start round</button></section>
+
+<section id="dc"><h2>Lucky Seven</h2><p class="sub">Two dice. Under or over 7 pays 2×. Exactly 7 pays 5×.</p>
+<div class="dice" id="dd"><span>🎲</span><span>🎲</span></div>
+<div class="row"><button class="opt" data-d="u">Under 7</button><button class="opt" data-d="s">Seven</button><button class="opt" data-d="o">Over 7</button></div>
+<div class="msg" id="m3">Choose your call.</div>
+<button class="big" id="throw">Roll</button></section>
+
+<section id="ou"><h2>Over or Under</h2><p class="sub">Rolls 1 to 100. Set your number, then call over or under. Exact match loses.</p>
+<div class="big-n" id="rn">?</div>
+<div class="tg">Your number: <b id="tn">50</b></div>
+<input type="range" id="tg" min="2" max="99" value="50">
+<div class="row"><button class="opt sel" data-o="u">Under</button><button class="opt" data-o="o">Over</button></div>
+<div class="tg" id="ch"></div>
+<div class="msg" id="m4">Set your number and roll.</div>
+<button class="big" id="orl">Roll</button></section>
+
+<section id="cr"><h2>Crash</h2><p class="sub">The multiplier climbs until it crashes. Cash out before it does.</p>
+<div class="hist" id="chist"></div>
+<canvas id="crc" width="420" height="165"></canvas>
+<div class="big-n" id="cn">1.00×</div>
+<div class="msg" id="m5">Place a bet and start.</div>
+<button class="big" id="cgo">Start round</button></section>
+
+<section id="mn"><h2>Mines</h2><p class="sub">Pick safe tiles to raise your payout. Cash out any time.</p>
+<div class="row" id="mcnt"><button class="opt" data-m="1">1 💣</button><button class="opt sel" data-m="3">3 💣</button><button class="opt" data-m="5">5 💣</button><button class="opt" data-m="10">10 💣</button><button class="opt" data-m="15">15 💣</button></div>
+<div class="mg" id="mg"></div>
+<div class="msg" id="m6">Place a bet and start.</div>
+<button class="big" id="mgo">Start round</button></section>
+
+<section id="pl"><h2>Plinko</h2><p class="sub">Drop the ball and see where it lands. Edge slots pay the most.</p>
+<div class="row"><button class="opt" data-rk="low">Low Risk</button><button class="opt sel" data-rk="med">Med Risk</button><button class="opt" data-rk="high">High Risk</button></div>
+<canvas id="pc" width="340" height="390" style="width:100%;height:auto;display:block"></canvas>
+<div class="row"><button class="opt sel" data-n="1">1 ball</button><button class="opt" data-n="3">3 balls</button><button class="opt" data-n="5">5 balls</button><button class="opt" data-n="10">10 balls</button></div>
+<div class="msg" id="m7">Pick a bet and drop.</div>
+<button class="big" id="pgo">Drop ball</button></section>
+
+<section id="sc"><h2>Scratch Cards</h2><p class="sub">Scratch six spots. Match three: 🍀 2× · ⭐ 4× · 🔔 8× · 💎 20× · 👑 100×</p>
+<div class="scw"><div class="scg" id="scg"></div><canvas id="scv"></canvas></div>
+<div class="msg" id="m8">Buy a card to start.</div>
+<button class="big" id="sgo">Buy card</button></section>
+
+<section id="fish"><h2>Fishing Pond</h2><p class="sub">Free chill fishing—no gambling. Cast out, then spin the reel handle in circles to land your catch (up to $5 per fish).</p>
+<canvas id="fcv" width="420" height="175"></canvas>
+<div id="freelwrap">
+  <div class="fmeter"><span>Catch</span><div class="ftrack"><div class="ffill" id="fpfill"></div></div></div>
+  <div class="fmeter"><span>Tension</span><div class="ftrack"><div class="ffill" id="ftfill"></div></div></div>
+  <canvas id="freelb" width="156" height="156"></canvas>
+  <p class="fhint" id="fhint">Drag the handle in circles to reel! Ease off if tension turns red.</p>
+</div>
+<div class="msg" id="m11">Tap Cast Line to start fishing.</div>
+<button class="big" id="fgo">Cast Line</button>
+<h3>Rod Upgrades</h3><div id="frods"></div>
+<h3>Fish Log</h3><div class="flog" id="flog"></div></section>
+
+<section id="sh"><h2>Shop</h2><p class="sub">All cosmetics & ranks are free! Grab power-ups, crates, vault income, and cashback.</p><div id="shl"></div><div class="msg" id="m9"></div></section>
+
+<section id="st"><h2>Your Stats</h2><p class="sub">Lifetime performance saved on this device.</p><div class="sgrid" id="sgrid"></div><button class="opt" id="rst" style="width:100%;margin-top:8px;border-color:var(--ruby);color:#ff8a8f">Reset stats</button></section>
 </main>
+<div id="cov" style="display:none"><div id="cbx">🎁</div><div id="cmsg"></div><button class="big" id="cok" style="display:none">Collect</button></div>
+</div>
 <script>
-const $=id=>document.getElementById(id),R=n=>Math.random()*n|0;
-const fresh=()=>({chips:1000,energy:100,charm:0,dbl:0,shield:0});
-let S=fresh(),bet=25,busy=false,game='Slots',stake=0;
-try{Object.assign(S,JSON.parse(localStorage.getItem('lantern')))}catch(e){}
-const say=t=>$('msg').textContent=t;
-function hud(){$('stats').textContent=`🪙 ${S.chips} chips   ⚡ ${S.energy} energy   🍀 ${S.charm}   ✨ ${S.dbl}   🛡️ ${S.shield}`;$('bet').textContent=bet;
-try{localStorage.setItem('lantern',JSON.stringify(S))}catch(e){}}
-function lock(v){busy=v;document.querySelectorAll('#nav button,#chips button').forEach(b=>b.disabled=v)}
-function take(n=bet){
-if(S.energy<2){say('Too hungry to play. Get food in the shop.');return false}
-if(S.chips<n){say('Not enough chips. Lower your bet or work a shift in the shop.');return false}
-S.chips-=n;S.energy-=2;stake=n;hud();return true}
-function settle(ret,text){
-let extra='';
-if(ret>stake){let p=ret-stake;
-if(S.dbl){S.dbl--;p*=2;extra+=' Doubled!'}
-if(S.charm){S.charm--;p=Math.round(p*1.25);extra+=' Charm bonus!'}
-ret=stake+p}
-else if(!ret&&S.shield){S.shield--;ret=Math.floor(stake/2);extra=' Shield returned half.'}
-S.chips+=ret;const net=ret-stake;
-say(`${text} ${net>0?'You win '+net:net<0?'You lose '+-net:'Break even'}.${extra}`);lock(false);hud()}
-function btns(list,el=$('table')){list.forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;el.append(b)})}
-function screen(html,list=[]){$('table').innerHTML=html;btns(list)}
-const deck=()=>{const d=[];for(const s of'♠♥♦♣')for(let r=2;r<15;r++)d.push({r,s});for(let i=51;i>0;i--){const j=R(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
-const show=c=>`<span class="card ${'♥♦'.includes(c.s)?'red':''}">${c.r>10?'JQKA'[c.r-11]:c.r}${c.s}</span>`;
-const hand=h=>h.map(show).join('');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const R=n=>Math.floor(Math.random()*n),sleep=ms=>new Promise(r=>setTimeout(r,ms));
 
-const G={
-Slots(){const sy=['7️⃣','💎','🔔','🍇','🍋','🍒'],pay=[50,25,15,10,8,5];
-screen('<h2>Slots</h2><div class="big" id="reel">🍒 💎 7️⃣</div><p>Three of a kind pays 5× to 50×. A pair returns your bet.</p>',[['Spin',()=>{
-if(busy||!take())return;lock(true);say('Spinning…');let n=0;
-const t=setInterval(()=>{const r=[R(6),R(6),R(6)];$('reel').textContent=r.map(i=>sy[i]).join(' ');
-if(++n>12){clearInterval(t);const[a,b,c]=r;settle(a==b&&b==c?stake*pay[a]:a==b||b==c||a==c?stake:0,'')}},80)}]])},
-
-Blackjack(){let d,p,h;
-const val=x=>{let t=0,a=0;for(const c of x){t+=c.r==14?11:Math.min(c.r,10);if(c.r==14)a++}while(t>21&&a--)t-=10;return t};
-const draw=(done)=>screen(`<h2>Blackjack</h2><p>Dealer ${done?val(h):''}</p>${done?hand(h):show(h[0])+'<span class="card">?</span>'}<p>You ${val(p)}</p>${hand(p)}<p></p>`,done?[['Deal again',deal]]:[['Hit',()=>{p.push(d.pop());val(p)>=21?stand():draw()}],['Stand',stand],...(p.length==2&&S.chips>=stake?[['Double down',()=>{S.chips-=stake;stake*=2;p.push(d.pop());hud();stand()}]]:[])]);
-function stand(){if(val(p)<=21)while(val(h)<17)h.push(d.pop());end()}
-function end(){const a=val(p),b=val(h),nat=a==21&&p.length==2,dn=b==21&&h.length==2;draw(true);
-settle(a>21?0:nat&&!dn?Math.floor(stake*2.5):dn&&!nat?0:b>21||a>b?stake*2:a==b?stake:0,'')}
-function deal(){if(!take())return;lock(true);say('');d=deck();p=[d.pop(),d.pop()];h=[d.pop(),d.pop()];val(p)==21||val(h)==21?end():draw()}
-screen('<h2>Blackjack</h2><p>Get closer to 21 than the dealer. Blackjack pays 3:2.</p>',[['Deal',deal]])},
-
-Roulette(){const reds=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
-const spin=(win,x)=>{if(!take())return;const n=R(37);$('ball').textContent=(n?reds.includes(n)?'🔴 ':'⚫ ':'🟢 ')+n;settle(win(n)?stake*x:0,'Landed on '+n+'.')};
-screen('<h2>Roulette</h2><div class="big" id="ball">🟢 0</div>',[
-['Red',()=>spin(n=>reds.includes(n),2)],['Black',()=>spin(n=>n&&!reds.includes(n),2)],['Odd',()=>spin(n=>n%2,2)],['Even',()=>spin(n=>n&&n%2==0,2)],['1–18',()=>spin(n=>n&&n<19,2)],['19–36',()=>spin(n=>n>18,2)],
-...[0,1,2].map(i=>[`${i*12+1}–${i*12+12}`,()=>spin(n=>n>i*12&&n<=i*12+12,3)])]);
-$('table').insertAdjacentHTML('beforeend','<p>Or one number (0–36), pays 35:1 <input id="num" type="number" min="0" max="36" value="7" style="width:60px"></p>');
-btns([['Bet the number',()=>{const v=+$('num').value;spin(n=>n==v,36)}]])},
-
-Baccarat(){const v=c=>c.r==14?1:c.r>9?0:c.r,sum=h=>h.reduce((a,c)=>a+v(c),0)%10;
-const play=side=>{if(!take())return;const d=deck(),p=[d.pop(),d.pop()],b=[d.pop(),d.pop()];
-if(sum(p)<8&&sum(b)<8){let t=null;if(sum(p)<6){p.push(d.pop());t=v(p[2])}const s=sum(b);
-if(t===null?s<6:s<3||s==3&&t!=8||s==4&&t>1&&t<8||s==5&&t>3&&t<8||s==6&&(t==6||t==7))b.push(d.pop())}
-const w=sum(p)>sum(b)?'Player':sum(p)<sum(b)?'Banker':'Tie';
-$('out').innerHTML=`<p>Player ${sum(p)}</p>${hand(p)}<p>Banker ${sum(b)}</p>${hand(b)}`;
-settle(side==w?Math.floor(stake*(w=='Tie'?9:w=='Banker'?1.95:2)):w=='Tie'?stake:0,w=='Tie'?'Tie.':w+' wins.')};
-screen('<h2>Baccarat</h2><div id="out"><p>Back the hand closest to 9.</p></div>',['Player','Banker','Tie'].map(s=>[s,()=>play(s)]))},
-
-Craps(){let point=0;const die='⚀⚁⚂⚃⚄⚅';
-screen('<h2>Craps (pass line)</h2><div class="big" id="dice">⚄ ⚁</div><p id="pt">First roll: 7 or 11 wins; 2, 3 or 12 loses.</p>',[['Roll dice',()=>{
-if(!point){if(!take())return;lock(true)}
-const a=R(6),b=R(6),n=a+b+2;$('dice').textContent=die[a]+' '+die[b];
-let res=null;if(point){if(n==point)res=2;else if(n==7)res=0}else if(n==7||n==11)res=2;else if([2,3,12].includes(n))res=0;else point=n;
-if(res===null){say('Rolled '+n+'.');$('pt').textContent=`Point is ${point}. Roll it again before a 7.`}
-else{point=0;$('pt').textContent='New round.';settle(stake*res,'Rolled '+n+'.')}}]])},
-
-'Video poker'(){let d,h,held;
-const rank=()=>{const r=h.map(c=>c.r).sort((a,b)=>a-b),n={};r.forEach(x=>n[x]=(n[x]||0)+1);const k=Object.values(n).sort((a,b)=>b-a),fl=h.every(c=>c.s==h[0].s),st=k.length==5&&(r[4]-r[0]==4||r.join()=='2,3,4,5,14');
-return st&&fl?(r[0]==10?['Royal flush',800]:['Straight flush',50]):k[0]==4?['Four of a kind',25]:k[0]==3&&k[1]==2?['Full house',9]:fl?['Flush',6]:st?['Straight',4]:k[0]==3?['Three of a kind',3]:k[0]==2&&k[1]==2?['Two pair',2]:Object.keys(n).some(x=>x>10&&n[x]==2)?['Jacks or better',1]:['No win',0]};
-const draw=final=>{screen('<h2>Video poker</h2><div id="h"></div><p>'+(final?'':'Click cards to hold, then draw.')+'</p>',[final?['Deal again',deal]:['Draw',()=>{h=h.map((c,i)=>held[i]?c:d.pop());draw(true);const[t,m]=rank();settle(stake*m,t+'.')}]]);
-h.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=show(c);if(held[i])b.className='on';b.disabled=final;b.onclick=()=>{held[i]=!held[i];b.classList.toggle('on')};$('h').append(b)})};
-function deal(){if(!take())return;lock(true);say('');d=deck();h=d.splice(0,5);held=[];draw()}
-screen('<h2>Video poker</h2><p>Jacks or better. Royal flush returns 800×.</p>',[['Deal',deal]])},
-
-'Prize wheel'(){const w=[0,1,0,2,0,1,0,3,0,1,0,2,0,5,0,0];
-screen('<h2>Prize wheel</h2><div class="big" id="w">🎡</div><p>Slices: 0×, 1×, 2×, 3× and 5×.</p>',[['Spin the wheel',()=>{if(!take())return;const m=w[R(w.length)];$('w').textContent=m+'×';settle(stake*m,'Wheel stopped on '+m+'×.')}]])},
-
-Shop(){const buy=(cost,fn,t)=>()=>{if(S.chips<cost)return say('Not enough chips.');S.chips-=cost;fn();say('Bought '+t+'.');hud()};
-const item=(t,d,c,f)=>[`${t}, ${d} (${c} chips)`,buy(c,f,t)];
-const eat=n=>()=>S.energy=Math.min(100,S.energy+n);
-screen('<h2>Snack bar</h2>',[item('🍿 Popcorn','+15 energy',20,eat(15)),item('🌭 Hot dog','+35 energy',40,eat(35)),item('🍔 Burger','+60 energy',65,eat(60)),item('🥩 Steak dinner','+100 energy',100,eat(100))]);
-$('table').insertAdjacentHTML('beforeend','<h2>Boosts</h2>');
-btns([item('🍀 Lucky charm','+25% on 10 wins',250,()=>S.charm+=10),item('✨ Golden ticket','doubles 1 win',200,()=>S.dbl++),item('🛡️ Shield','half back on 5 total losses',150,()=>S.shield+=5)]);
-$('table').insertAdjacentHTML('beforeend','<h2>Broke or hungry?</h2>');
-btns([['Work a shift (+100 chips, free meal)',()=>{if(S.chips>=100&&S.energy>=2)return say('Shifts are for when you’re under 100 chips or out of energy.');S.chips+=100;S.energy=50;say('Shift done.');hud()}]])}
+// WEB AUDIO
+let actx=null,muted=false;
+try{muted=localStorage.getItem('vr_mute')==='1'}catch(e){}
+$('#mute').textContent=muted?'🔇':'🔊';
+$('#mute').onclick=()=>{muted=!muted;$('#mute').textContent=muted?'🔇':'🔊';try{localStorage.setItem('vr_mute',muted?'1':'0')}catch(e){}};
+function tone(f,d=.08,t='sine',v=.12,f2=null){
+  if(muted)return;
+  try{
+    if(!actx)actx=new(window.AudioContext||window.webkitAudioContext)();
+    if(actx.state==='suspended')actx.resume();
+    const o=actx.createOscillator(),g=actx.createGain();
+    o.type=t;o.frequency.setValueAtTime(f,actx.currentTime);
+    if(f2)o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),actx.currentTime+d);
+    g.gain.setValueAtTime(v,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+d);
+    o.connect(g);g.connect(actx.destination);o.start();o.stop(actx.currentTime+d);
+  }catch(e){}
+}
+const SFX={
+  chip:()=>tone(950,.05,'triangle',.12,1350),card:()=>tone(320,.06,'sawtooth',.06,180),
+  tick:()=>tone(640,.03,'square',.05,520),peg:()=>tone(520+R(280),.04,'sine',.07,800),
+  splash:()=>tone(260,.16,'sine',.14,90),reel:()=>tone(480+R(90),.025,'triangle',.06,390),
+  win:()=>{tone(523,.12,'triangle',.14);setTimeout(()=>tone(659,.12,'triangle',.14),90);setTimeout(()=>tone(784,.22,'triangle',.16),180)},
+  bigWin:()=>{[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.22,'triangle',.16),i*90))},
+  lose:()=>tone(240,.18,'sawtooth',.09,130),boom:()=>tone(140,.35,'sawtooth',.2,35),cash:()=>tone(880,.1,'sine',.14,1320)
 };
-function go(n){game=n;say('');$('betbar').hidden=n=='Shop';document.querySelectorAll('#nav button').forEach(b=>b.className=b.textContent==n?'on':'');G[n]()}
-btns(Object.keys(G).map(n=>[n,()=>go(n)]),$('nav'));
-[5,25,100,500].forEach((v,i)=>{btns([['+'+v,()=>{bet+=v;hud()}]],$('chips'));const b=$('chips').lastChild;b.className='chip';b.style.background=['#b3263e','#1f7a4d','#222','#6b2fa0'][i]});
-btns([['Clear',()=>{bet=5;hud()}],['+ 1 chip',()=>{bet+=1;hud()}]],$('chips'));
-$('reset').onclick=e=>{const b=e.target;if(b.textContent!='Click again to erase'){b.textContent='Click again to erase';return}S=fresh();bet=25;lock(false);b.textContent='Start over';hud();go('Slots')};
-hud();go(game);
-</script></body></html>
+
+// BALANCE, BUFFS & STATS
+let bal=1000,dispBal=1000,bet=50,busy=false,rnd=0,balAnim=null,buffNote='',curSec='hub';
+try{const s=localStorage.getItem('vr_bal');if(s!==null&&+s>=0){bal=+s;dispBal=+s}}catch(e){}
+let ST={p:0,w:0,net:0,best:0};
+try{const s=JSON.parse(localStorage.getItem('vr_stats'));if(s&&typeof s.p==='number')ST=s}catch(e){}
+const saveStats=()=>{try{localStorage.setItem('vr_stats',JSON.stringify(ST))}catch(e){}};
+function rec(wager,ret){
+  ST.p++;buffNote='';
+  if(ret>wager&&S.charm>0){
+    const bonus=Math.max(1,Math.floor((ret-wager)*.15));
+    S.charm--;addBal(bonus);ret+=bonus;buffNote=` 🍀 +$${bonus.toLocaleString()} charm!`;saveShop();renderBuffs();
+  }else if(ret===0&&wager>0&&S.shield>0){
+    const ref=Math.min(wager,10000);
+    S.shield--;addBal(ref);ret=ref;rnd=0;buffNote=` 🛡️ Shield refunded $${ref.toLocaleString()}!`;saveShop();renderBuffs();
+  }
+  ST.net+=(ret-wager);if(ret>wager){ST.w++;if(ret>ST.best)ST.best=ret}saveStats();
+}
+function floatBal(d){if(!d)return;const s=document.createElement('span');s.className='bpop '+(d>0?'p':'n');s.textContent=(d>0?'+$':'-$')+Math.abs(d).toLocaleString();$('#balw').append(s);setTimeout(()=>s.remove(),980)}
+function addBal(d){if(!d)return;bal+=d;floatBal(d);upd()}
+function upd(){
+  $('#refill').style.display=bal<10&&!busy?'block':'none';
+  try{localStorage.setItem('vr_bal',bal)}catch(e){}
+  if(balAnim)cancelAnimationFrame(balAnim);
+  const start=dispBal,diff=bal-start,t0=performance.now();
+  if(!diff){$('#bal').textContent='$'+bal.toLocaleString();return}
+  const step=now=>{const u=Math.min(1,(now-t0)/280);dispBal=Math.round(start+diff*(1-Math.pow(1-u,3)));$('#bal').textContent='$'+dispBal.toLocaleString();if(u<1)balAnim=requestAnimationFrame(step);else{dispBal=bal;$('#bal').textContent='$'+bal.toLocaleString()}};
+  balAnim=requestAnimationFrame(step);
+}
+function msg(id,t,c){
+  const e=$(id);e.textContent=t+(buffNote||'');buffNote='';e.className='msg '+(c||'');
+  if(c==='win')SFX.win();
+  if(c==='lose'){SFX.lose();if(rnd){const b=Math.floor(rnd*cbRate());if(b>0){addBal(b);e.textContent+=' Cashback +$'+b.toLocaleString()+'.'}}}
+  if(c==='win'||c==='lose')rnd=0;
+}
+
+// CHIPS & QUICK BET
+let cuOn=false;
+function renderBuffs(){const a=[];if(S.charm>0)a.push(`<span class="bf">🍀 Charm ×${S.charm} (+15%)</span>`);if(S.shield>0)a.push(`<span class="bf">🛡️ Shield ×${S.shield}</span>`);$('#buffs').innerHTML=a.join('')}
+function buildChips(){
+  const c=$('#chips');c.innerHTML='';
+  const vs=[10,50,100,500,...S.own.filter(x=>x.startsWith('bet:')).map(x=>find(x)[4])].sort((a,b)=>a-b);
+  if(!vs.includes(bet)&&!cuOn)bet=50;
+  vs.forEach(v=>{const b=document.createElement('button');b.className='chip'+(v==bet&&!cuOn?' sel':'');b.textContent=v>=1000?v/1000+'K':v;b.onclick=()=>{if(busy)return;SFX.chip();bet=v;cuOn=false;$('#cust').style.display='none';$$('#chips .chip').forEach(x=>x.classList.toggle('sel',x==b))};c.append(b)});
+  const ab=v=>v>=1e6?+(v/1e6).toFixed(1)+'M':v>=1e3?+(v/1e3).toFixed(1)+'K':v,u=document.createElement('button');
+  u.className='chip cu'+(cuOn?' sel':'');u.textContent=cuOn?'$'+ab(bet):'Custom';
+  u.onclick=()=>{if(busy)return;SFX.chip();cuOn=true;$('#cust').style.display='flex';$('#cin').value=bet;$$('#chips .chip').forEach(x=>x.classList.toggle('sel',x==u));$('#cin').focus()};
+  c.append(u);
+}
+function setBetVal(v){bet=Math.max(1,Math.min(Math.floor(v),1e7));cuOn=true;$('#cin').value=bet;buildChips()}
+function setCustom(){if(busy)return;const v=Math.floor(+$('#cin').value);if(!(v>=1))return;SFX.chip();setBetVal(v)}
+$('#cset').onclick=setCustom;$('#cin').onkeydown=e=>{if(e.key==='Enter')setCustom()};
+$('#qhalf').onclick=()=>{if(!busy){SFX.chip();setBetVal(Math.max(1,Math.floor(bet/2)))}};
+$('#qdbl').onclick=()=>{if(!busy){SFX.chip();setBetVal(Math.min(bal||bet*2,bet*2))}};
+$('#qmax').onclick=()=>{if(!busy&&bal>0){SFX.chip();setBetVal(bal)}};
+$('#refill').onclick=()=>{SFX.cash();addBal(1000-bal)};
+
+// NAV
+const GAMES=[
+  ['slots','🎰','Slots','Match three'],['bj','🃏','Blackjack','Beat the dealer'],
+  ['rl','🎡','Roulette','European wheel'],['hl','↕️','Hi-Lo','Higher or lower'],
+  ['dc','🎲','Lucky Seven','Two dice'],['ou','💯','Over or Under','Pick 1 to 100'],
+  ['cr','🚀','Crash','Live curve'],['mn','💣','Mines','1 to 15 bombs'],
+  ['pl','⚪','Plinko','3 risk modes'],['sc','🎟️','Scratch Cards','Match three'],
+  ['fish','🎣','Fishing','Relax & reel in'],['sh','🛍️','Shop','Power-ups & freebies'],
+  ['st','📊','Stats','Your record']
+];
+function syncBetBar(){
+  const hide=curSec==='hub'||curSec==='sh'||curSec==='st'||curSec==='fish';
+  $('#betbar').style.display=hide?'none':'block';
+  $('#cust').style.display=!hide&&cuOn?'flex':'none';
+}
+function go(id){
+  if(busy)return;curSec=id;
+  $$('section').forEach(s=>s.classList.toggle('on',s.id===id));
+  syncBetBar();$('#back').style.display=id==='hub'?'none':'block';$('.hl h1').style.display=id==='hub'?'block':'none';
+  if(id==='st')renderStats();if(id==='rl')drawWheel();if(id==='cr')drawCrash(1,false);
+  if(id==='fish'){renderFishUI();startPond()}
+  $('main').scrollTop=0;
+}
+GAMES.forEach(g=>{const b=document.createElement('button');b.className='gt';b.innerHTML=`<b>${g[1]}</b><span>${g[2]}</span><small>${g[3]}</small>`;b.onclick=()=>go(g[0]);$('#grid').append(b)});
+$('#back').onclick=()=>go('hub');
+function canBet(id,extra=0){const n=bet+extra;if(bal<n){rnd=0;msg(id,'Not enough chips. Lower your bet.','lose');return false}rnd=n;return true}
+function lock(v){busy=v;$$('button').forEach(b=>{if(b.id!=='refill'&&b.id!=='mute')b.disabled=v});upd()}
+
+// SLOTS
+const SY=['🍒','🍋','🔔','💎','7️⃣'],PAY={'🍒':5,'🍋':8,'🔔':12,'💎':25,'7️⃣':50};
+$('#spin').onclick=async()=>{
+  if(!canBet('#m0'))return;const wBet=bet;addBal(-wBet);lock(true);msg('#m0','Spinning…');
+  const rs=$$('.reel'),res=[0,1,2].map(()=>{const r=Math.random();return SY[r<.3?0:r<.55?1:r<.75?2:r<.9?3:4]});
+  rs.forEach(r=>{r.classList.remove('win-r');r.classList.add('spin')});
+  for(let i=0;i<3;i++){for(let k=0;k<7+i*5;k++){rs.slice(i).forEach(r=>r.textContent=SY[R(5)]);if(k%2===0)SFX.tick();await sleep(65)}rs[i].classList.remove('spin');rs[i].textContent=res[i];SFX.chip()}
+  let w=0;if(res[0]===res[1]&&res[1]===res[2]){w=wBet*PAY[res[0]];rs.forEach(r=>r.classList.add('win-r'))}else if(res.filter(x=>x==='🍒').length===2){w=wBet*2;rs.forEach((r,i)=>{if(res[i]==='🍒')r.classList.add('win-r')})}
+  if(w)addBal(w);rec(wBet,w);lock(false);w?msg('#m0','You won $'+w.toLocaleString()+'!','win'):msg('#m0','No match. Try again.','lose');
+};
+
+// BLACKJACK
+let deck,P,D,wager=0;
+const mk=()=>{const d=[];for(const s of '♠♥♦♣')for(const r of 'A23456789TJQK')d.push(r+s);for(let i=d.length-1;i>0;i--){const j=R(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
+const val=h=>{let t=0,a=0;h.forEach(c=>{const r=c[0];if(r==='A'){a++;t+=11}else t+='TJQK'.includes(r)?10:+r});while(t>21&&a){t-=10;a--}return t};
+const cardEl=(c,hide,lg)=>{const r=c[0]==='T'?'10':c[0],s=c[1],red=s==='♥'||s==='♦';return `<div class="card ${lg?'lg ':''}${hide?'back':red?'r':''}"><span class="c-tl">${r}<br>${s}</span><span class="c-mid">${s}</span><span class="c-br">${r}<br>${s}</span></div>`};
+function draw(hide){$('#dh').innerHTML=D.map((c,i)=>cardEl(c,hide&&i===1)).join('');$('#ph').innerHTML=P.map(c=>cardEl(c)).join('');$('#pv').textContent=val(P);$('#dv').textContent=hide?'':val(D)}
+function endBJ(t,mult,cls){const pay=Math.round(wager*mult);if(pay)addBal(pay);rec(wager,pay);$('#acts').style.display='none';$('#deal').style.display='block';draw(false);upd();msg('#m1',t,cls)}
+async function chipToSpot(){
+  const s=$('#spot'),c=$('.chip.sel');s.innerHTML='';if(!c)return;
+  const a=c.getBoundingClientRect(),b=s.getBoundingClientRect(),f=document.createElement('div');
+  f.className='chip pc';f.textContent=bet>=1000?(bet/1000).toFixed(0)+'K':bet;f.style.cssText=`position:fixed;margin:0;z-index:9;left:${a.left}px;top:${a.top}px`;document.body.append(f);SFX.chip();
+  await f.animate([{transform:'translate(0,0)'},{transform:`translate(${b.left+b.width/2-a.left-a.width/2}px,${b.top+b.height/2-a.top-a.height/2}px)`}],{duration:420,easing:'ease-in-out',fill:'forwards'}).finished;
+  f.remove();s.innerHTML=`<div class="chip pc">${bet>=1000?(bet/1000).toFixed(0)+'K':bet}</div>`;
+}
+$('#deal').onclick=async()=>{
+  if(busy||!canBet('#m1'))return;wager=bet;rnd=wager;addBal(-wager);busy=true;upd();$('#deal').disabled=true;deck=mk();P=[];D=[];draw(true);msg('#m1','Placing your bet…');await chipToSpot();msg('#m1','Dealing…');
+  for(const h of [P,D,P,D]){h.push(deck.pop());SFX.card();draw(true);(h===P?$('#ph'):$('#dh')).lastElementChild.classList.add('new');await sleep(300)}
+  busy=false;$('#deal').disabled=false;upd();draw(true);
+  if(val(P)===21){draw(false);return val(D)===21?endBJ('Both have blackjack. Push.',1,''):endBJ('Blackjack! Pays 3 to 2.',2.5,'win')}
+  $('#deal').style.display='none';$('#acts').style.display='flex';$('#dbl').disabled=bal<wager;msg('#m1','Hit or stand?');
+};
+async function giveCard(h,hide){h.push(deck.pop());SFX.card();draw(hide);(h===P?$('#ph'):$('#dh')).lastElementChild.classList.add('new');await sleep(380)}
+$('#hit').onclick=async()=>{if(busy)return;busy=true;$('#dbl').disabled=true;await giveCard(P,true);busy=false;if(val(P)>21)endBJ('Bust at '+val(P)+'. Dealer wins.',0,'lose');else if(val(P)===21)stand()};
+async function stand(){busy=true;$('#acts').style.display='none';msg('#m1','Dealer reveals…');draw(false);SFX.card();await sleep(550);while(val(D)<17)await giveCard(D,false);busy=false;const p=val(P),d=val(D);if(d>21)endBJ('Dealer busts. You win!',2,'win');else if(p>d)endBJ('You win with '+p+'!',2,'win');else if(p<d)endBJ('Dealer wins '+d+' to '+p+'.',0,'lose');else endBJ('Push. Bet returned.',1,'')}
+$('#stand').onclick=()=>{if(!busy)stand()};
+$('#dbl').onclick=async()=>{if(busy||bal<wager)return;addBal(-wager);wager*=2;rnd=wager;SFX.chip();busy=true;await giveCard(P,true);busy=false;if(val(P)>21)endBJ('Bust at '+val(P)+'. Dealer wins.',0,'lose');else stand()};
+
+// ROULETTE
+const WHEEL=[0,32,15,19,4,21,2,25,17,34,6,27,13,36,11,30,8,23,10,5,24,16,33,1,20,14,31,9,22,18,29,7,28,12,35,3,26],REDS=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const rCol=n=>n===0?'G':REDS.includes(n)?'R':'B';let rb=null,wAng=0,rHist=[];
+function drawWheel(){
+  const c=$('#rwc'),x=c.getContext('2d'),cx=105,cy=105,rad=100,step=Math.PI*2/37;x.clearRect(0,0,210,210);
+  WHEEL.forEach((num,i)=>{const a0=i*step-Math.PI/2-step/2,a1=a0+step;x.beginPath();x.moveTo(cx,cy);x.arc(cx,cy,rad,a0,a1);x.closePath();x.fillStyle=num===0?'#1f8a4c':REDS.includes(num)?'#c22d38':'#181818';x.fill();x.strokeStyle='#e0a93b66';x.lineWidth=1;x.stroke();x.save();x.translate(cx,cy);x.rotate(a0+step/2);x.fillStyle='#f4ebd6';x.font='700 9px sans-serif';x.textAlign='right';x.fillText(num,rad-6,3);x.restore()});
+}
+drawWheel();
+$$('[data-b]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();rb=b.dataset.b;$$('[data-b]').forEach(x=>x.classList.toggle('sel',x==b));msg('#m2','Bet on '+b.textContent+'.')});
+$('#roll').onclick=async()=>{
+  if(!rb)return msg('#m2','Pick a bet first.','lose');if(!canBet('#m2'))return;
+  const wBet=bet;addBal(-wBet);lock(true);msg('#m2','No more bets…');
+  const idx=R(37),n=WHEEL[idx],slice=360/37,desired=(360-idx*slice)%360,cur=((wAng%360)+360)%360;
+  wAng+=360*5+((desired-cur+360)%360);
+  const wc=$('#rwc');wc.style.transition='transform 2.6s cubic-bezier(.15,.85,.15,1)';wc.style.transform=`rotate(${wAng}deg)`;
+  for(let i=0;i<16;i++){SFX.tick();await sleep(80+i*12)}await sleep(300);
+  const c=rCol(n);$('#wh').textContent=n;$('#wh').className='rw-mid '+c;
+  rHist.unshift({n,c});if(rHist.length>10)rHist.pop();$('#rhist').innerHTML=rHist.map(h=>`<span class="pill ${h.c}">${h.n}</span>`).join('');
+  let m=0;if(rb==='G'&&n===0)m=36;else if(n>0&&(rb===c||(rb==='odd'&&n%2===1)||(rb==='even'&&n%2===0)||(rb==='lo'&&n<=18)||(rb==='hi'&&n>=19)))m=2;
+  const pay=wBet*m;if(pay)addBal(pay);rec(wBet,pay);lock(false);
+  const nm={R:'red',B:'black',G:'green'}[c];m?msg('#m2',`${n} ${nm}. You won $${pay.toLocaleString()}!`,'win'):msg('#m2',`${n} ${nm}. House takes it.`,'lose');
+};
+
+// HI-LO
+const HLR='A23456789TJQK',HLS='♠♥♦♣';let hl=null;
+function hlCard(){const v=R(13);return{v:v+1,c:HLR[v]+HLS[R(4)]}}
+function hlUI(){
+  const v=hl.cur.v,hiP=(13-v)/13,loP=(v-1)/13;
+  $('#hlhi').disabled=hiP===0;$('#hllo').disabled=loP===0;
+  $('#hlhi').textContent=hiP>0?`Higher (${(.97/hiP).toFixed(2)}×)`:'Higher (—)';
+  $('#hllo').textContent=loP>0?`Lower (${(.97/loP).toFixed(2)}×)`:'Lower (—)';
+  $('#hlgo').textContent=hl.k>0?`Cash out $${Math.floor(hl.bet*hl.m).toLocaleString()} (${hl.m.toFixed(2)}×)`:'Pick Higher or Lower';
+}
+function hlEnd(w,reason){const{bet:wBet,m}=hl;$('#hlacts').style.display='none';$('#hlgo').textContent='Start round';busy=false;hl=null;if(w){const p=Math.floor(wBet*m);addBal(p);rec(wBet,p);SFX.cash();msg('#m10',`Cashed out $${p.toLocaleString()} at ${m.toFixed(2)}×!`,'win')}else{rec(wBet,0);msg('#m10',reason,'lose')}upd()}
+$('#hlgo').onclick=()=>{if(hl){if(hl.k>0)hlEnd(true);return}if(!canBet('#m10'))return;const wBet=bet;addBal(-wBet);busy=true;upd();SFX.card();const cur=hlCard();hl={bet:wBet,m:1,k:0,cur,hist:[cur.c]};$('#hlcard').innerHTML=cardEl(cur.c,false,true);$('#hlcard .card').classList.add('new');$('#hlhist').innerHTML=`<span class="pill">${cur.c.replace('T','10')}</span>`;$('#hlacts').style.display='flex';hlUI();msg('#m10','Will the next card be higher or lower?')};
+function hlGuess(dir){if(!hl)return;const prev=hl.cur,next=hlCard(),p=dir==='hi'?(13-prev.v)/13:(prev.v-1)/13;SFX.card();$('#hlcard').innerHTML=cardEl(next.c,false,true);$('#hlcard .card').classList.add('new');hl.hist.unshift(next.c);if(hl.hist.length>8)hl.hist.pop();$('#hlhist').innerHTML=hl.hist.map(c=>`<span class="pill">${c.replace('T','10')}</span>`).join('');const ok=dir==='hi'?next.v>prev.v:next.v<prev.v;if(!ok)return hlEnd(false,next.v===prev.v?'Exact tie! House wins.':'Wrong call! Round over.');hl.m*=(.97/p);hl.k++;hl.cur=next;tone(540+hl.k*50,.08,'triangle',.13);hlUI();msg('#m10',`Nice! Streak ${hl.k} · ${hl.m.toFixed(2)}×`)}
+$('#hlhi').onclick=()=>hlGuess('hi');$('#hllo').onclick=()=>hlGuess('lo');
+
+// LUCKY SEVEN
+const F='⚀⚁⚂⚃⚄⚅';let db=null;
+$$('[data-d]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();db=b.dataset.d;$$('[data-d]').forEach(x=>x.classList.toggle('sel',x==b));msg('#m3','Called: '+b.textContent+'.')});
+$('#throw').onclick=async()=>{if(!db)return msg('#m3','Make a call first.','lose');if(!canBet('#m3'))return;const wBet=bet;addBal(-wBet);lock(true);msg('#m3','Rolling…');const sp=$$('#dd span');let a,b;for(let i=0;i<12;i++){a=R(6);b=R(6);sp[0].textContent=F[a];sp[1].textContent=F[b];if(i%2===0)SFX.tick();await sleep(75)}const t=a+b+2,k=t<7?'u':t>7?'o':'s',m=k!==db?0:k==='s'?5:2,pay=wBet*m;if(pay)addBal(pay);rec(wBet,pay);lock(false);m?msg('#m3',`Rolled ${t}. You won $${pay.toLocaleString()}!`,'win'):msg('#m3',`Rolled ${t}. Not this time.`,'lose')};
+
+// OVER / UNDER
+let ou='u';
+function ouCalc(){const t=+$('#tg').value,ch=ou==='u'?(t-1)/100:(100-t)/100,m=Math.floor(.97/ch*100)/100;$('#tn').textContent=t;$('#ch').textContent=`${Math.round(ch*100)}% chance to win · pays ${m}×`;return m}
+$('#tg').oninput=ouCalc;$$('[data-o]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();ou=b.dataset.o;$$('[data-o]').forEach(x=>x.classList.toggle('sel',x==b));ouCalc()});
+$('#orl').onclick=async()=>{if(!canBet('#m4'))return;const wBet=bet,t=+$('#tg').value,m=ouCalc(),el=$('#rn');addBal(-wBet);lock(true);$('#tg').disabled=true;msg('#m4','Rolling…');el.className='big-n';let n;for(let i=0;i<16;i++){n=1+R(100);el.textContent=n;if(i%2===0)SFX.tick();await sleep(45+i*9)}const w=ou==='u'?n<t:n>t,pay=w?Math.floor(wBet*m):0;if(pay)addBal(pay);rec(wBet,pay);el.className='big-n '+(w?'win':'lose');$('#tg').disabled=false;lock(false);w?msg('#m4',`Rolled ${n}. You won $${pay.toLocaleString()}!`,'win'):msg('#m4',`Rolled ${n}${n===t?', exact tie. House wins.':'. Not this time.'}`,'lose')};
+
+// CRASH
+let cr=null,cHist=[];
+function drawCrash(m,crashed){const c=$('#crc'),x=c.getContext('2d'),W=c.width,H=c.height;x.clearRect(0,0,W,H);x.strokeStyle='#ffffff15';x.lineWidth=1;for(let i=1;i<4;i++){const y=H-i*H/4;x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke()}const maxY=Math.max(2,m*1.15);x.beginPath();for(let i=0;i<=40;i++){const u=i/40,curM=1+(m-1)*Math.pow(u,1.6),px=16+u*(W-32),py=H-16-((curM-1)/(maxY-1))*(H-32);i?x.lineTo(px,py):x.moveTo(px,py)}x.strokeStyle=crashed?'#ff5a62':'#e0a93b';x.lineWidth=4;x.stroke()}
+function crEnd(w,m){cancelAnimationFrame(cr.raf);const el=$('#cn'),b=$('#cgo');el.className='big-n '+(w?'win':'lose');busy=false;b.textContent='Start round';drawCrash(m,!w);cHist.unshift(m);if(cHist.length>8)cHist.pop();$('#chist').innerHTML=cHist.map(v=>`<span class="pill ${v>=2?'hi':'lo'}">${v.toFixed(2)}×</span>`).join('');if(w){const p=Math.floor(cr.bet*m);addBal(p);rec(cr.bet,p);SFX.cash();msg('#m5',`Cashed out at ${m.toFixed(2)}×. You won $${p.toLocaleString()}!`,'win')}else{el.textContent=m.toFixed(2)+'×';rec(cr.bet,0);SFX.boom();msg('#m5',`Crashed at ${m.toFixed(2)}×. Bet lost.`,'lose')}cr=null;upd()}
+$('#cgo').onclick=()=>{if(cr)return crEnd(true,cr.m);if(!canBet('#m5'))return;const wBet=bet;addBal(-wBet);busy=true;upd();const pt=Math.min(1000,Math.max(1,Math.floor(97/(1-Math.random()))/100)),t0=performance.now();cr={bet:wBet,m:1,raf:0};$('#cn').className='big-n';$('#cn').textContent='1.00×';$('#cgo').textContent='Cash out';msg('#m5','Cash out before it crashes!');const loop=now=>{cr.m=Math.exp(.00012*(now-t0));if(cr.m>=pt){cr.m=pt;return crEnd(false,pt)}$('#cn').textContent=cr.m.toFixed(2)+'×';$('#cgo').textContent='Cash out $'+Math.floor(cr.bet*cr.m).toLocaleString();drawCrash(cr.m,false);cr.raf=requestAnimationFrame(loop)};cr.raf=requestAnimationFrame(loop)};
+
+// MINES
+let mi=null,mCount=3;
+const mm=(k,m)=>{let r=.97;for(let i=0;i<k;i++)r*=(25-i)/(25-m-i);return r};
+$$('#mcnt [data-m]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();mCount=+b.dataset.m;$$('#mcnt [data-m]').forEach(x=>x.classList.toggle('sel',x==b))});
+for(let i=0;i<25;i++){const t=document.createElement('button');t.className='tile';t.onclick=()=>mPick(i);$('#mg').append(t)}
+function mEnd(w){const{bet:wBet,k,set,m}=mi;$$('.tile').forEach((t,j)=>{if(set.has(j))t.textContent='💣';else if(!t.textContent){t.textContent='💎';t.classList.add('dim')}});busy=false;$('#mgo').textContent='Start round';if(w){const p=Math.floor(wBet*mm(k,m));addBal(p);rec(wBet,p);msg('#m6',`Cashed out $${p.toLocaleString()} at ${mm(k,m).toFixed(2)}×!`,'win')}else{rec(wBet,0);SFX.boom();msg('#m6','Boom! You hit a mine.','lose')}mi=null;upd()}
+function mPick(i){if(!mi)return;const t=$$('.tile')[i];if(t.textContent)return;if(mi.set.has(i)){t.classList.add('hit');return mEnd(false)}t.textContent='💎';mi.k++;tone(520+mi.k*45,.07,'triangle',.12);if(mi.k===25-mi.m)return mEnd(true);$('#mgo').textContent='Cash out $'+Math.floor(mi.bet*mm(mi.k,mi.m)).toLocaleString();msg('#m6',`Safe! Next tile pays ${mm(mi.k+1,mi.m).toFixed(2)}×.`)}
+$('#mgo').onclick=()=>{if(mi){if(mi.k>0)mEnd(true);return}if(!canBet('#m6'))return;const wBet=bet;addBal(-wBet);busy=true;upd();const set=new Set();while(set.size<mCount)set.add(R(25));mi={bet:wBet,k:0,set,m:mCount};$$('.tile').forEach(t=>{t.textContent='';t.className='tile'});$('#mgo').textContent='Pick a tile';msg('#m6',`First safe tile pays ${mm(1,mCount).toFixed(2)}×.`)};
+
+// PLINKO
+const PRISK={low:[5.6,2.1,1.1,1,.5,1,1.1,2.1,5.6],med:[8,3,1.3,.7,.4,.7,1.3,3,8],high:[25,4,1.5,.3,.2,.3,1.5,4,25]};let pRisk='med',pn=1;
+const pc=$('#pc'),px=pc.getContext('2d');
+function pDraw(b,hit){const PX=PRISK[pRisk],W=pc.width,H=pc.height,dx=W/10,dy=(H-90)/8;px.clearRect(0,0,W,H);px.fillStyle='#f4ebd6';for(let r=0;r<8;r++)for(let j=0;j<=r;j++){px.beginPath();px.arc(W/2+(j-r/2)*dx,32+r*dy,4,0,7);px.fill()}PX.forEach((m,k)=>{const x=W/2+(k-4)*dx,isH=[].concat(hit).includes(k);px.fillStyle=isH?'#e0a93b':m>=3?'#c22d38':m>=1?'#134a3e':'#0a2e26';px.fillRect(x-dx/2+2,H-50,dx-4,38);px.fillStyle=isH?'#07211b':'#f4ebd6';px.font='700 12px sans-serif';px.textAlign='center';px.fillText(m+'×',x,H-27)});(b||[]).forEach(q=>{px.fillStyle='#e0a93b';px.beginPath();px.arc(q[0],q[1],7,0,7);px.fill()})}
+pDraw(null,-1);
+$$('[data-rk]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();pRisk=b.dataset.rk;$$('[data-rk]').forEach(x=>x.classList.toggle('sel',x==b));pDraw(null,-1)});
+$$('[data-n]').forEach(b=>b.onclick=()=>{if(busy)return;SFX.chip();pn=+b.dataset.n;$$('[data-n]').forEach(x=>x.classList.toggle('sel',x==b));msg('#m7',`${pn} ${pn>1?'balls':'ball'} will cost $${(bet*pn).toLocaleString()}.`)});
+$('#pgo').onclick=async()=>{
+  const n=pn,wBet=bet,cost=wBet*n,PX=PRISK[pRisk];if(busy||!canBet('#m7',wBet*(n-1)))return;
+  addBal(-cost);busy=true;upd();$('#pgo').disabled=true;msg('#m7','Dropping…');
+  const W=pc.width,H=pc.height,dx=W/10,dy=(H-90)/8,T=210,S=220,balls=[];
+  for(let q=0;q<n;q++){const d=[...Array(8)].map(()=>R(2)),pts=[[W/2,10]];let k=0;for(let r=0;r<8;r++){pts.push([W/2+(k-r/2)*dx,32+r*dy]);k+=d[r]}pts.push([W/2+(k-4)*dx,H-58]);balls.push({pts,k,st:q*S,lastRow:-1})}
+  const t0=performance.now(),end=(n-1)*S+9*T;
+  await new Promise(res=>{const f=now=>{const t=now-t0,bs=[],hit=[];for(const o of balls){const e=t-o.st;if(e<0)continue;if(e>=9*T){hit.push(o.k);continue}const i=Math.floor(e/T),u=(e-i*T)/T,a=o.pts[i],b=o.pts[i+1];if(i>o.lastRow){o.lastRow=i;if(n<=3||i%2===0)SFX.peg()}bs.push([a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u-Math.sin(Math.PI*u)*8])}pDraw(bs,hit);if(t>=end)res();else requestAnimationFrame(f)};requestAnimationFrame(f)});
+  pDraw([],balls.map(o=>o.k));const total=balls.reduce((s,o)=>s+Math.floor(wBet*PX[o.k]),0);if(total)addBal(total);rec(cost,total);busy=false;$('#pgo').disabled=false;upd();rnd=Math.max(0,cost-total);
+  if(n===1){const m=PX[balls[0].k];m>=1?msg('#m7',`Landed on ${m}×. You won $${total.toLocaleString()}!`,'win'):msg('#m7',`Landed on ${m}×. Got $${total.toLocaleString()} back.`,'lose')}else msg('#m7',`${n} balls paid $${total.toLocaleString()} for $${cost.toLocaleString()} staked.`,total>=cost?'win':'lose');
+};
+
+// SCRATCH CARDS
+const SS=['🍀','⭐','🔔','💎','👑'],SM={'🍀':2,'⭐':4,'🔔':8,'💎':20,'👑':100};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=R(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const sg=$('#scg'),sv=$('#scv'),sx=sv.getContext('2d');let sc=null,dn=false;
+for(let i=0;i<6;i++){const d=document.createElement('div');d.textContent='❔';sg.append(d)}
+function sFin(){if(!sc)return;sx.clearRect(0,0,sv.width,sv.height);const{bet:wBet,cells,w}=sc;sc=null;busy=false;$('#sgo').textContent='Buy card';if(w){$$('#scg div').forEach((d,i)=>{if(cells[i]===w)d.className='w'});const p=wBet*SM[w];addBal(p);rec(wBet,p);msg('#m8',`Three ${w}! You won $${p.toLocaleString()}!`,'win')}else{rec(wBet,0);msg('#m8','No match. Try another card.','lose')}upd()}
+$('#sgo').onclick=()=>{if(sc)return sFin();if(!canBet('#m8'))return;const wBet=bet;addBal(-wBet);busy=true;upd();SFX.card();const r=Math.random(),w=r<.0004?4:r<.0084?3:r<.0284?2:r<.0784?1:r<.2584?0:-1,pool=s=>shuf(SS.filter(x=>x!==s).flatMap(x=>[x,x])),cells=w<0?shuf(SS.flatMap(x=>[x,x])).slice(0,6):shuf([SS[w],SS[w],SS[w],...pool(SS[w]).slice(0,3)]);sc={bet:wBet,cells,w:w<0?null:SS[w]};$$('#scg div').forEach((d,i)=>{d.textContent=cells[i];d.className=''});sv.width=sv.clientWidth;sv.height=sv.clientHeight;sx.globalCompositeOperation='source-over';const g=sx.createLinearGradient(0,0,sv.width,sv.height);g.addColorStop(0,'#c9d1ce');g.addColorStop(.5,'#8d9893');g.addColorStop(1,'#c9d1ce');sx.fillStyle=g;sx.fillRect(0,0,sv.width,sv.height);sx.fillStyle='#ffffffaa';sx.font='700 22px sans-serif';sx.textAlign='center';sx.fillText('SCRATCH HERE',sv.width/2,sv.height/2);$('#sgo').textContent='Reveal all';msg('#m8','Scratch with your finger or mouse.')};
+const sp=e=>{if(!sc||!dn)return;const r=sv.getBoundingClientRect();sx.globalCompositeOperation='destination-out';sx.beginPath();sx.arc(e.clientX-r.left,e.clientY-r.top,24,0,7);sx.fill()};
+sv.onpointerdown=e=>{dn=true;sv.setPointerCapture(e.pointerId);sp(e)};sv.onpointermove=sp;
+sv.onpointerup=()=>{dn=false;if(!sc)return;const d=sx.getImageData(0,0,sv.width,sv.height).data;let c=0;for(let i=3;i<d.length;i+=64)if(d[i]<20)c++;if(c/(d.length/64)>.5)sFin()};
+
+// FISHING POND (No gambling, max $5/fish, real-life crank reeling)
+const FISH=[
+  ['boot','🥾','Old Boot',1,18],['minnow','🐟','Minnow',1,26],['trout','🐠','Trout',2,20],
+  ['bass','🐡','Bass',2,15],['crab','🦀','King Crab',3,8],['koi','🎏','Golden Koi',3,5.5],
+  ['shark','🦈','Reef Shark',4,3.5],['squid','🦑','Giant Squid',5,2.5],['chest','🧰','Sunken Chest',5,1.5]
+];
+const RODS=[
+  {id:0,name:'Bamboo Rod',cost:0,power:1,maxT:1,luck:0,desc:'Starter rod. Balanced reel speed and line strength.'},
+  {id:1,name:'Fiberglass Rod',cost:50,power:1.2,maxT:1.2,luck:1,desc:'Faster reeling, stronger line & better rare odds.'},
+  {id:2,name:'Carbon Pro Rod',cost:150,power:1.45,maxT:1.45,luck:2,desc:'High torque reel, tough line & strong rare odds.'},
+  {id:3,name:'Golden Rod',cost:400,power:1.75,maxT:1.8,luck:3,desc:'Effortless reeling, tough line & max rare luck.'}
+];
+let FDATA={rod:0,log:{}};
+try{const s=JSON.parse(localStorage.getItem('vr_fish'));if(s&&typeof s.rod==='number')FDATA=s}catch(e){}
+const saveFish=()=>{try{localStorage.setItem('vr_fish',JSON.stringify(FDATA))}catch(e){}};
+let fState='idle',fTimer=null,fRaf=null,fPondRaf=null;
+let fHook=null,fProg=0,fTens=0,fAng=0,fFight=false,fFightNext=0,fDrag=false,fPrevA=0,fTickAcc=0;
+
+function drawReelCrank(){
+  const c=$('#freelb'),x=c.getContext('2d'),cx=78,cy=78;
+  x.clearRect(0,0,156,156);
+  // Outer brass housing
+  x.beginPath();x.arc(cx,cy,66,0,7);x.fillStyle='#07211b';x.fill();
+  x.lineWidth=6;x.strokeStyle=fTens>75?'#ff5a62':fFight?'#f59e0b':'#e0a93b';x.stroke();
+  // Spool rings
+  x.beginPath();x.arc(cx,cy,44,0,7);x.strokeStyle='#e0a93b44';x.lineWidth=3;x.stroke();
+  // Rotating crank arm
+  const hx=cx+Math.cos(fAng)*46,hy=cy+Math.sin(fAng)*46;
+  x.beginPath();x.moveTo(cx,cy);x.lineTo(hx,hy);x.strokeStyle='#f4ebd6';x.lineWidth=8;x.lineCap='round';x.stroke();
+  // Center hub
+  x.beginPath();x.arc(cx,cy,13,0,7);x.fillStyle='#e0a93b';x.fill();
+  x.beginPath();x.arc(cx,cy,6,0,7);x.fillStyle='#07211b';x.fill();
+  // Handle knob
+  x.beginPath();x.arc(hx,hy,15,0,7);x.fillStyle=fDrag?'#7dffb0':'#c22d38';x.fill();
+  x.lineWidth=3;x.strokeStyle='#f4ebd6';x.stroke();
+}
+
+function startPond(){
+  if(fPondRaf)cancelAnimationFrame(fPondRaf);
+  const c=$('#fcv'),x=c.getContext('2d'),W=c.width,H=c.height;
+  const draw=t=>{
+    if(curSec!=='fish'){fPondRaf=null;return}
+    x.clearRect(0,0,W,H);
+    const g=x.createLinearGradient(0,0,0,H);g.addColorStop(0,'#0c2a3a');g.addColorStop(.45,'#11445c');g.addColorStop(1,'#071e2b');
+    x.fillStyle=g;x.fillRect(0,0,W,H);
+    x.strokeStyle='#7dd3fc28';x.lineWidth=2;
+    for(let r=0;r<4;r++){x.beginPath();for(let i=0;i<=W;i+=20){const y=48+r*32+Math.sin(t/500+i/35+r)*4;i?x.lineTo(i,y):x.moveTo(i,y)}x.stroke()}
+    if(fState!=='idle'){
+      const pull=fState==='bite'?fProg/100:0;
+      const bx=W*.35+pull*(W*.48)+(fFight?Math.sin(t/35)*7:0);
+      const by=115-pull*42+(fState==='bite'?(fFight?Math.sin(t/40)*10+6:Math.sin(t/120)*4):Math.sin(t/350)*4);
+      x.strokeStyle=fTens>72?'#ff5a62':'#f4ebd6bb';x.lineWidth=fTens>72?2.5:1.5;
+      x.beginPath();x.moveTo(W-10,12);x.quadraticCurveTo(W*.78,fTens>50?32:54,bx,by-8);x.stroke();
+      x.strokeStyle=fFight?'#ff8a8f99':fState==='bite'?'#e0a93b88':'#ffffff33';
+      x.beginPath();x.ellipse(bx,by+6,18+(t/(fFight?14:30)%22),6+(t/(fFight?40:90)%7),0,0,7);x.stroke();
+      x.fillStyle='#c22d38';x.beginPath();x.arc(bx,by,8,Math.PI,0);x.fill();
+      x.fillStyle='#f4ebd6';x.beginPath();x.arc(bx,by,8,0,Math.PI);x.fill();
+    }
+    fPondRaf=requestAnimationFrame(draw);
+  };
+  fPondRaf=requestAnimationFrame(draw);
+}
+
+function pickFish(){
+  const luck=RODS[FDATA.rod].luck;
+  const ws=FISH.map((f,i)=>f[4]*(i>=4?1+luck*.55:1));
+  let r=Math.random()*ws.reduce((a,b)=>a+b,0);
+  for(let i=0;i<FISH.length;i++){r-=ws[i];if(r<=0)return FISH[i]}
+  return FISH[1];
+}
+
+function stopFish(){
+  clearTimeout(fTimer);cancelAnimationFrame(fRaf);
+  fState='idle';fDrag=false;fFight=false;busy=false;
+  $('#freelwrap').style.display='none';$('#fgo').style.display='block';$('#fgo').textContent='Cast Line';upd();
+}
+
+function catchFish(){
+  const f=fHook;stopFish();
+  FDATA.log[f[0]]=(FDATA.log[f[0]]||0)+1;saveFish();renderFishUI();
+  addBal(f[3]);
+  msg('#m11',`Reeled in ${f[1]} ${f[2]}! +$${f[3]}`,'win');
+}
+
+const reelEl=$('#freelb');
+function ptrAngle(e){const r=reelEl.getBoundingClientRect();return Math.atan2(e.clientY-(r.top+r.height/2),e.clientX-(r.left+r.width/2))}
+reelEl.onpointerdown=e=>{if(fState!=='bite')return;fDrag=true;reelEl.setPointerCapture(e.pointerId);fPrevA=ptrAngle(e);drawReelCrank()};
+reelEl.onpointermove=e=>{
+  if(!fDrag||fState!=='bite')return;
+  const a=ptrAngle(e);let da=a-fPrevA;
+  if(da>Math.PI)da-=Math.PI*2;if(da<-Math.PI)da+=Math.PI*2;
+  fPrevA=a;fAng+=da;
+  const spin=Math.abs(da),rod=RODS[FDATA.rod];
+  if(spin>.01){
+    fProg=Math.min(100,fProg+spin*4.4*rod.power);
+    fTens=Math.min(100,fTens+spin*(fFight?26:7.5)/rod.maxT);
+    fTickAcc+=spin;if(fTickAcc>.45){fTickAcc=0;SFX.reel()}
+    if(fProg>=100){$('#fpfill').style.width='100%';return catchFish()}
+  }
+  drawReelCrank();
+};
+reelEl.onpointerup=reelEl.onpointercancel=()=>{fDrag=false;if(fState==='bite')drawReelCrank()};
+
+$('#fgo').onclick=()=>{
+  if(fState==='idle'){
+    busy=true;fState='wait';upd();SFX.splash();
+    $('#fgo').textContent='Cancel Cast';msg('#m11','Line cast! Wait for a bite…');
+    fTimer=setTimeout(()=>{
+      fState='bite';fHook=pickFish();fProg=22;fTens=12;fAng=0;fFight=false;fTickAcc=0;
+      const diff=fHook[3]; // 1..5
+      fFightNext=performance.now()+900+R(900);
+      SFX.tick();
+      $('#fgo').style.display='none';$('#freelwrap').style.display='block';
+      msg('#m11','BITE! Spin the reel handle in circles!');
+      drawReelCrank();
+      let last=performance.now();
+      const loop=now=>{
+        const dt=Math.min(.05,(now-last)/1000);last=now;
+        if(now>=fFightNext){
+          fFight=!fFight;
+          fFightNext=now+(fFight?900+R(900):1200+R(1100));
+          $('#fhint').textContent=fFight?'Fish is fighting! Ease off so the line doesn\'t snap!':'Calm water—spin the handle to reel it in!';
+        }
+        const rod=RODS[FDATA.rod];
+        if(fFight){
+          fProg-=((6+diff*1.5)/rod.power)*dt;
+          fTens+=(5/rod.maxT)*dt;
+        }else{
+          fProg-=1.5*dt;
+          fTens-=30*dt;
+        }
+        fProg=Math.max(0,Math.min(100,fProg));
+        fTens=Math.max(0,Math.min(100,fTens));
+        $('#fpfill').style.width=fProg+'%';
+        $('#ftfill').style.width=fTens+'%';
+        $('#ftfill').style.background=fTens>75?'#ff5a62':fTens>45?'#f59e0b':'#1f8a4c';
+        drawReelCrank();
+        if(fTens>=100){stopFish();return msg('#m11','SNAP! Too much tension—the line broke!','lose')}
+        if(fProg<=0){stopFish();return msg('#m11','The fish swam away! Reel faster next time.','lose')}
+        fRaf=requestAnimationFrame(loop);
+      };
+      fRaf=requestAnimationFrame(loop);
+    },1200+R(1800));
+  }else if(fState==='wait'){
+    stopFish();msg('#m11','Reeled in early. Cast again!');
+  }
+};
+
+function renderFishUI(){
+  $('#frods').innerHTML=RODS.map(r=>{
+    const own=FDATA.rod>=r.id,eq=FDATA.rod===r.id;
+    return `<div class="it"><i style="background:var(--brass);--e:'🎣'"></i><div><b>${r.name}</b><small>${r.desc}</small></div><button class="opt${eq?' sel':''}" data-rod="${r.id}"${own?' disabled':''}>${eq?'Equipped':own?'Owned':'$'+r.cost.toLocaleString()}</button></div>`;
+  }).join('');
+  $('#flog').innerHTML=FISH.map(f=>{
+    const c=FDATA.log[f[0]]||0;
+    return `<div class="fcard${c?'':' lk'}"><b>${c?f[1]:'❓'}</b>${c?f[2]:'???'}<small>${c?'×'+c+' · $'+f[3]:'$'+f[3]}</small></div>`;
+  }).join('');
+}
+$('#frods').onclick=e=>{
+  const b=e.target.closest('button');if(!b||busy)return;
+  const r=RODS[+b.dataset.rod];if(!r||FDATA.rod>=r.id)return;
+  if(bal<r.cost)return msg('#m11',`Need $${r.cost.toLocaleString()} for ${r.name}.`,'lose');
+  addBal(-r.cost);FDATA.rod=r.id;saveFish();SFX.cash();renderFishUI();msg('#m11',`Upgraded to ${r.name}!`,'win');
+};
+
+// SHOP (Power-ups, Crates & Free Cosmetics)
+const ITEMS=[
+  ['felt','classic','Classic Green',0,'#0f3d33','#134a3e'],['felt','midnight','Midnight Blue',0,'#10294d','#183a69'],
+  ['felt','burgundy','Burgundy',0,'#4a1420','#66202f'],['felt','purple','Royal Purple',0,'#2f1b5c','#46298a'],
+  ['felt','vault','Gold Vault',0,'#4d3b0c','#6b5316'],['felt','cyber','Neon Cyber',0,'#0d2638','#163d59'],
+  ['felt','obsidian','Obsidian',0,'#1c1c22','#2a2a33'],
+  ['chip','ruby','Ruby',0,'#c22d38'],['chip','sapphire','Sapphire',0,'#2a5fc4'],
+  ['chip','emerald','Emerald',0,'#1f8a4c'],['chip','onyx','Onyx',0,'#2b2b2b'],['chip','violet','Violet',0,'#7a3fc4'],
+  ['back','ruby','Ruby Stripes',0,'#c22d38','#8f1d26'],['back','sapphire','Sapphire Stripes',0,'#2a5fc4','#173a7a'],
+  ['back','emerald','Emerald Stripes',0,'#1f8a4c','#0f5a30'],['back','onyx','Onyx Stripes',0,'#3a3a3a','#111111'],
+  ['back','gold','Gold Stripes',0,'#e0a93b','#a8741a'],
+  ['rank','bronze','Bronze',0],['rank','silver','Silver',0],['rank','gold','Gold',0],['rank','platinum','Platinum',0],['rank','diamond','Diamond',0],
+  ['inc','tip','Tip Jar',500,5],['inc','piggy','Piggy Bank',3000,20],['inc','safe','Safe',20000,150],['inc','vault','Vault',150000,1000],
+  ['cb','cb5','Cashback Card',15000,.05],['cb','cb10','Platinum Cashback',75000,.1],
+  ['bet','b1k','$1,000 chip',5000,1000],['bet','b5k','$5,000 chip',25000,5000],['bet','b25k','$25,000 chip',100000,25000]
+];
+let S={own:['felt:classic','chip:ruby','back:ruby'],eq:{felt:'felt:classic',chip:'chip:ruby',back:'back:ruby',rank:''},last:Date.now(),charm:0,shield:0};
+try{const s=JSON.parse(localStorage.getItem('vr_shop'));if(s&&s.own&&s.eq)S={charm:0,shield:0,...s}}catch(e){}
+if(!S.last)S.last=Date.now();
+const saveShop=()=>{try{localStorage.setItem('vr_shop',JSON.stringify(S))}catch(e){}};
+const EQ=['felt','chip','back','rank'],CR=[[.6,500],[.85,1500],[.95,3000],[.995,6000],[1,30000]],HCR=[[.58,5000],[.84,15000],[.94,35000],[.992,75000],[1,300000]];
+const IC={inc:'💰',cb:'🛡️',bet:'🪙',rank:'🏅'},EM=e=>`background:var(--brass);--e:'${e}'`;
+const find=id=>ITEMS.find(i=>i[0]+':'+i[1]===id),best=k=>Math.max(0,...S.own.filter(x=>x.startsWith(k+':')).map(x=>find(x)[4]));
+const rate=()=>best('inc'),cbRate=()=>best('cb'),accrued=()=>Math.floor(Math.min(120,(Date.now()-S.last)/60000)*rate());
+const sw=i=>i[0]==='chip'?'background:'+i[4]:(i[0]==='felt'||i[0]==='back')?`background:linear-gradient(135deg,${i[4]},${i[5]})`:EM(IC[i[0]]);
+const desc=i=>i[0]==='inc'?`Earns $${i[4].toLocaleString()}/min, stores up to 2 hrs.`:i[0]==='cb'?`${Math.round(i[4]*100)}% of lost bets come back.`:i[0]==='bet'?'Adds a bigger chip to your bet row.':'Free cosmetic.';
+function applyShop(){
+  const g=k=>find(S.eq[k]),f=g('felt')||ITEMS[0],c=g('chip'),b=g('back'),r=g('rank'),st=document.documentElement.style;
+  st.setProperty('--felt',f[4]);st.setProperty('--panel',f[5]);st.setProperty('--chip',c[4]);st.setProperty('--cb1',b[4]);st.setProperty('--cb2',b[5]);
+  $('#hubsub').textContent=(r?r[2]+' member. ':'')+'Play chips only. Your balance carries across every table.';
+}
+function renderShop(){
+  const G=[['inc','Income'],['cb','Cashback'],['bet','Bigger chips'],['felt','Table felt (Free)'],['chip','Chip color (Free)'],['back','Card back (Free)'],['rank','Member rank (Free)']],rt=rate();
+  const row=(s,t,a,l)=>`<div class="it"><i style="${s}"></i><div><b>${t}</b><small>${a}</small></div>${l}</div>`;
+  $('#shl').innerHTML=
+    row(EM('💰'),'Your vault',`<span id="acc">${rt?'$'+accrued().toLocaleString()+' waiting, $'+rt.toLocaleString()+'/min':'Buy an income item to earn while away'}</span>`,'<button class="opt" data-a="collect">Collect</button>')+
+    '<h3>Power-Ups & Crates</h3>'+
+    row(EM('🍀'),`Lucky Charm${S.charm?` (${S.charm} left)`:''}`,'$2,500. Next 5 wins pay +15% bonus profit.','<button class="opt" data-a="charm">$2,500</button>')+
+    row(EM('🛡️'),`Loss Shield${S.shield?` (${S.shield} left)`:''}`,'$5,000. Refunds your next lost bet (up to $10K).','<button class="opt" data-a="shield">$5,000</button>')+
+    row(EM('🎁'),'Mystery Crate','$1,500. Could hold $30,000.','<button class="opt" data-a="crate">Open</button>')+
+    row(EM('👑'),'High-Roller Crate','$15,000. Could hold $300,000!','<button class="opt" data-a="hcrate">Open</button>')+
+    G.map(([k,t])=>'<h3>'+t+'</h3>'+ITEMS.filter(i=>i[0]===k).map(i=>{
+      const id=k+':'+i[1],ex=EQ.includes(k),free=i[3]===0,own=free||S.own.includes(id),eq=S.eq[k]===id;
+      const lbl=ex?(eq?'Equipped':'Equip'):(own?'Owned':'$'+i[3].toLocaleString());
+      return row(sw(i),i[2],(free?'Free. ':own?'Owned. ':'$'+i[3].toLocaleString()+'. ')+desc(i),`<button class="opt${eq?' sel':''}" data-i="${id}"${own&&!ex?' disabled':''}>${lbl}</button>`);
+    }).join('')).join('');
+}
+$('#shl').onclick=async e=>{
+  const b=e.target.closest('button');if(!b||busy)return;rnd=0;const a=b.dataset.a;
+  if(a==='collect'){const n=accrued();if(!n)return msg('#m9','Nothing to collect yet.');addBal(n);S.last=Date.now();SFX.cash();msg('#m9','Collected $'+n.toLocaleString()+'.','win')}
+  else if(a==='charm'){if(bal<2500)return msg('#m9','Need $2,500 for Lucky Charm.','lose');addBal(-2500);S.charm=(S.charm||0)+5;SFX.cash();msg('#m9','+5 Lucky Charm wins activated!','win')}
+  else if(a==='shield'){if(bal<5000)return msg('#m9','Need $5,000 for Loss Shield.','lose');addBal(-5000);S.shield=(S.shield||0)+1;SFX.cash();msg('#m9','Loss Shield equipped!','win')}
+  else if(a==='crate'||a==='hcrate'){const cost=a==='hcrate'?15000:1500,tbl=a==='hcrate'?HCR:CR;if(bal<cost)return msg('#m9',`Not enough chips ($${cost.toLocaleString()}).`,'lose');addBal(-cost);busy=true;upd();const r=Math.random(),p=tbl.find(x=>r<x[0])[1];await openCrate(p,cost);busy=false;msg('#m9','The crate held $'+p.toLocaleString()+'!',p>=cost?'win':'')}
+  else{const id=b.dataset.i,it=find(id),k=it[0];if(it[3]>0&&!S.own.includes(id)){if(bal<it[3])return msg('#m9','Not enough chips for '+it[2]+'.','lose');addBal(-it[3]);if(k==='inc'){addBal(accrued());S.last=Date.now()}S.own.push(id);SFX.cash();msg('#m9','Bought '+it[2]+'!','win')}else{if(!S.own.includes(id))S.own.push(id);SFX.chip();msg('#m9',it[2]+' equipped.')}if(EQ.includes(k))S.eq[k]=id;if(k==='bet')buildChips()}
+  saveShop();applyShop();renderShop();renderBuffs();upd();
+};
+setInterval(()=>{const a=$('#acc');if(a&&rate())a.textContent=`$${accrued().toLocaleString()} waiting, $${rate().toLocaleString()}/min`},5000);
+
+async function openCrate(p,cost){
+  const ov=$('#cov'),bx=$('#cbx'),m=$('#cmsg'),ok=$('#cok');ov.style.display='flex';ok.style.display='none';bx.className='shake';bx.textContent=cost>5000?'👑':'🎁';m.textContent='Opening…';
+  for(let i=0;i<6;i++){SFX.tick();await sleep(250)}bx.className='';bx.textContent='💥';SFX.boom();await sleep(220);
+  bx.textContent=p>=cost*15?'👑':p>=cost*4?'💎':p>=cost*2?'💰':'🪙';bx.className='pop';m.textContent='+$'+p.toLocaleString()+(p>=cost*4?' Jackpot!':p<cost?' Not this time':'');
+  addBal(p);if(p>=cost*2)SFX.bigWin();else if(p>=cost)SFX.win();
+  if(p>=cost)for(let i=0;i<26;i++){const s=document.createElement('span'),a=Math.random()*6.28,d=110+Math.random()*150;s.textContent=['✨','🪙','⭐'][i%3];s.style.cssText='position:absolute;left:50%;top:40%;font-size:24px;pointer-events:none';ov.append(s);s.animate([{transform:'translate(-50%,-50%)',opacity:1},{transform:`translate(calc(-50% + ${Math.cos(a)*d}px),calc(-50% + ${Math.sin(a)*d+60}px))`,opacity:0}],{duration:1100,easing:'ease-out'}).finished.then(()=>s.remove())}
+  ok.style.display='block';await new Promise(r=>ok.onclick=r);ov.style.display='none';
+}
+
+// STATS
+function renderStats(){
+  const wr=ST.p?Math.round(ST.w/ST.p*100)+'%':'0%',net=(ST.net>=0?'+$':'-$')+Math.abs(ST.net).toLocaleString();
+  $('#sgrid').innerHTML=`<div class="scard"><b>${ST.p.toLocaleString()}</b><small>Games Played</small></div><div class="scard"><b>${wr}</b><small>Win Rate</small></div><div class="scard"><b>${net}</b><small>Net Profit</small></div><div class="scard"><b>$${ST.best.toLocaleString()}</b><small>Biggest Win</small></div>`;
+}
+$('#rst').onclick=()=>{ST={p:0,w:0,net:0,best:0};saveStats();renderStats()};
+
+// INIT
+let gift=false;
+try{if(!localStorage.getItem('vr_gift2k')){bal+=2000;dispBal=bal;localStorage.setItem('vr_gift2k','1');gift=true}}catch(e){}
+buildChips();applyShop();renderShop();renderBuffs();ouCalc();upd();go('hub');
+if(gift)$('#hubsub').textContent='A $2,000 gift has been added to your balance. Enjoy!';
+</script><script>
+(()=>{
+const hub=$('#hub'),b=document.createElement('button');b.className='big';b.id='daily';
+const today=()=>new Date().toDateString();
+const claimed=()=>{try{return localStorage.getItem('vr_daily')===today()}catch(e){return false}};
+const paint=()=>{const c=claimed();b.textContent=c?'Daily bonus claimed. Come back tomorrow.':'Claim daily bonus: $500';b.style.opacity=c?.5:1};
+b.onclick=()=>{if(busy||claimed())return;try{localStorage.setItem('vr_daily',today())}catch(e){return}addBal(500);SFX.cash();paint()};
+hub.insertBefore(b,$('#grid'));paint();$('#back').addEventListener('click',paint);
+const k=document.createElement('p');k.className='keys';k.textContent='Keys: Space = play, H = hit, S = stand, D = double, Esc = lobby';hub.append(k);
+const press=el=>{if(el&&!el.disabled&&el.offsetParent)el.click()};
+document.addEventListener('keydown',e=>{
+if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.tagName==='INPUT'||getComputedStyle($('#cov')).display!=='none')return;
+const key=e.key.toLowerCase();
+if(key==='escape'){press($('#back'));return}
+if(curSec==='bj'){const m={h:'#hit',s:'#stand',d:'#dbl'}[key];if(m){press($(m));return}}
+if(key===' '&&curSec!=='hub'&&e.target.tagName!=='BUTTON'){e.preventDefault();press($$('section.on .big').find(x=>x.offsetParent&&!x.disabled))}
+});
+})();
+</script>
+</body></html>
