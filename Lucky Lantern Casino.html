@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Lucky Lantern Casino</title>
+<meta name="claude:search" content="A play-money casino game with slots, blackjack, roulette, baccarat, craps, video poker and a prize wheel. Players bet pretend chips and buy food and winning boosts in a shop. Plum and brass styling.">
+<link href="https://fonts.googleapis.com/css2?family=Limelight&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#f3edf5;--panel:#fff;--ink:#2a1633;--brass:#8a5d0a;--line:#cdbbd3}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#1e0f27;--panel:#31193e;--ink:#f6eee0;--brass:#e8b64c;--line:#5b3a6b}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#1e0f27;--panel:#31193e;--ink:#f6eee0;--brass:#e8b64c;--line:#5b3a6b}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1,h2{font-family:Limelight,Georgia,serif;color:var(--brass);margin:6px 0}
+button,input{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:3px}
+button{cursor:pointer}button:disabled{opacity:.4;cursor:default}
+.on{border:2px solid var(--brass)}
+.chip{border-radius:50%;width:58px;height:58px;border:5px dashed #fff;color:#fff;background:#b3263e;padding:0;font-weight:700}
+#table{background:var(--panel);border-radius:14px;padding:16px;min-height:240px;text-align:center}
+.big{font-size:46px;margin:12px}
+.card{display:inline-block;background:#fff;color:#111;border:1px solid #999;border-radius:7px;padding:14px 8px;margin:3px;min-width:42px;font-size:22px}
+.red{color:#c0142f}
+#msg{min-height:24px;font-weight:700;color:var(--brass);text-align:center}
+</style></head><body><main>
+<h1>Lucky Lantern Casino</h1>
+<div id="stats"></div>
+<nav id="nav"></nav>
+<div id="betbar">Bet <b id="bet"></b> <span id="chips"></span></div>
+<p id="msg" aria-live="polite"></p>
+<section id="table"></section>
+<p><small>Pretend chips only. No real money in or out. <button id="reset">Start over</button></small></p>
+</main>
+<script>
+const $=id=>document.getElementById(id),R=n=>Math.random()*n|0;
+const fresh=()=>({chips:1000,energy:100,charm:0,dbl:0,shield:0});
+let S=fresh(),bet=25,busy=false,game='Slots',stake=0;
+try{Object.assign(S,JSON.parse(localStorage.getItem('lantern')))}catch(e){}
+const say=t=>$('msg').textContent=t;
+function hud(){$('stats').textContent=`🪙 ${S.chips} chips   ⚡ ${S.energy} energy   🍀 ${S.charm}   ✨ ${S.dbl}   🛡️ ${S.shield}`;$('bet').textContent=bet;
+try{localStorage.setItem('lantern',JSON.stringify(S))}catch(e){}}
+function lock(v){busy=v;document.querySelectorAll('#nav button,#chips button').forEach(b=>b.disabled=v)}
+function take(n=bet){
+if(S.energy<2){say('Too hungry to play. Get food in the shop.');return false}
+if(S.chips<n){say('Not enough chips. Lower your bet or work a shift in the shop.');return false}
+S.chips-=n;S.energy-=2;stake=n;hud();return true}
+function settle(ret,text){
+let extra='';
+if(ret>stake){let p=ret-stake;
+if(S.dbl){S.dbl--;p*=2;extra+=' Doubled!'}
+if(S.charm){S.charm--;p=Math.round(p*1.25);extra+=' Charm bonus!'}
+ret=stake+p}
+else if(!ret&&S.shield){S.shield--;ret=Math.floor(stake/2);extra=' Shield returned half.'}
+S.chips+=ret;const net=ret-stake;
+say(`${text} ${net>0?'You win '+net:net<0?'You lose '+-net:'Break even'}.${extra}`);lock(false);hud()}
+function btns(list,el=$('table')){list.forEach(([t,f])=>{const b=document.createElement('button');b.textContent=t;b.onclick=f;el.append(b)})}
+function screen(html,list=[]){$('table').innerHTML=html;btns(list)}
+const deck=()=>{const d=[];for(const s of'♠♥♦♣')for(let r=2;r<15;r++)d.push({r,s});for(let i=51;i>0;i--){const j=R(i+1);[d[i],d[j]]=[d[j],d[i]]}return d};
+const show=c=>`<span class="card ${'♥♦'.includes(c.s)?'red':''}">${c.r>10?'JQKA'[c.r-11]:c.r}${c.s}</span>`;
+const hand=h=>h.map(show).join('');
+
+const G={
+Slots(){const sy=['7️⃣','💎','🔔','🍇','🍋','🍒'],pay=[50,25,15,10,8,5];
+screen('<h2>Slots</h2><div class="big" id="reel">🍒 💎 7️⃣</div><p>Three of a kind pays 5× to 50×. A pair returns your bet.</p>',[['Spin',()=>{
+if(busy||!take())return;lock(true);say('Spinning…');let n=0;
+const t=setInterval(()=>{const r=[R(6),R(6),R(6)];$('reel').textContent=r.map(i=>sy[i]).join(' ');
+if(++n>12){clearInterval(t);const[a,b,c]=r;settle(a==b&&b==c?stake*pay[a]:a==b||b==c||a==c?stake:0,'')}},80)}]])},
+
+Blackjack(){let d,p,h;
+const val=x=>{let t=0,a=0;for(const c of x){t+=c.r==14?11:Math.min(c.r,10);if(c.r==14)a++}while(t>21&&a--)t-=10;return t};
+const draw=(done)=>screen(`<h2>Blackjack</h2><p>Dealer ${done?val(h):''}</p>${done?hand(h):show(h[0])+'<span class="card">?</span>'}<p>You ${val(p)}</p>${hand(p)}<p></p>`,done?[['Deal again',deal]]:[['Hit',()=>{p.push(d.pop());val(p)>=21?stand():draw()}],['Stand',stand],...(p.length==2&&S.chips>=stake?[['Double down',()=>{S.chips-=stake;stake*=2;p.push(d.pop());hud();stand()}]]:[])]);
+function stand(){if(val(p)<=21)while(val(h)<17)h.push(d.pop());end()}
+function end(){const a=val(p),b=val(h),nat=a==21&&p.length==2,dn=b==21&&h.length==2;draw(true);
+settle(a>21?0:nat&&!dn?Math.floor(stake*2.5):dn&&!nat?0:b>21||a>b?stake*2:a==b?stake:0,'')}
+function deal(){if(!take())return;lock(true);say('');d=deck();p=[d.pop(),d.pop()];h=[d.pop(),d.pop()];val(p)==21||val(h)==21?end():draw()}
+screen('<h2>Blackjack</h2><p>Get closer to 21 than the dealer. Blackjack pays 3:2.</p>',[['Deal',deal]])},
+
+Roulette(){const reds=[1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36];
+const spin=(win,x)=>{if(!take())return;const n=R(37);$('ball').textContent=(n?reds.includes(n)?'🔴 ':'⚫ ':'🟢 ')+n;settle(win(n)?stake*x:0,'Landed on '+n+'.')};
+screen('<h2>Roulette</h2><div class="big" id="ball">🟢 0</div>',[
+['Red',()=>spin(n=>reds.includes(n),2)],['Black',()=>spin(n=>n&&!reds.includes(n),2)],['Odd',()=>spin(n=>n%2,2)],['Even',()=>spin(n=>n&&n%2==0,2)],['1–18',()=>spin(n=>n&&n<19,2)],['19–36',()=>spin(n=>n>18,2)],
+...[0,1,2].map(i=>[`${i*12+1}–${i*12+12}`,()=>spin(n=>n>i*12&&n<=i*12+12,3)])]);
+$('table').insertAdjacentHTML('beforeend','<p>Or one number (0–36), pays 35:1 <input id="num" type="number" min="0" max="36" value="7" style="width:60px"></p>');
+btns([['Bet the number',()=>{const v=+$('num').value;spin(n=>n==v,36)}]])},
+
+Baccarat(){const v=c=>c.r==14?1:c.r>9?0:c.r,sum=h=>h.reduce((a,c)=>a+v(c),0)%10;
+const play=side=>{if(!take())return;const d=deck(),p=[d.pop(),d.pop()],b=[d.pop(),d.pop()];
+if(sum(p)<8&&sum(b)<8){let t=null;if(sum(p)<6){p.push(d.pop());t=v(p[2])}const s=sum(b);
+if(t===null?s<6:s<3||s==3&&t!=8||s==4&&t>1&&t<8||s==5&&t>3&&t<8||s==6&&(t==6||t==7))b.push(d.pop())}
+const w=sum(p)>sum(b)?'Player':sum(p)<sum(b)?'Banker':'Tie';
+$('out').innerHTML=`<p>Player ${sum(p)}</p>${hand(p)}<p>Banker ${sum(b)}</p>${hand(b)}`;
+settle(side==w?Math.floor(stake*(w=='Tie'?9:w=='Banker'?1.95:2)):w=='Tie'?stake:0,w=='Tie'?'Tie.':w+' wins.')};
+screen('<h2>Baccarat</h2><div id="out"><p>Back the hand closest to 9.</p></div>',['Player','Banker','Tie'].map(s=>[s,()=>play(s)]))},
+
+Craps(){let point=0;const die='⚀⚁⚂⚃⚄⚅';
+screen('<h2>Craps (pass line)</h2><div class="big" id="dice">⚄ ⚁</div><p id="pt">First roll: 7 or 11 wins; 2, 3 or 12 loses.</p>',[['Roll dice',()=>{
+if(!point){if(!take())return;lock(true)}
+const a=R(6),b=R(6),n=a+b+2;$('dice').textContent=die[a]+' '+die[b];
+let res=null;if(point){if(n==point)res=2;else if(n==7)res=0}else if(n==7||n==11)res=2;else if([2,3,12].includes(n))res=0;else point=n;
+if(res===null){say('Rolled '+n+'.');$('pt').textContent=`Point is ${point}. Roll it again before a 7.`}
+else{point=0;$('pt').textContent='New round.';settle(stake*res,'Rolled '+n+'.')}}]])},
+
+'Video poker'(){let d,h,held;
+const rank=()=>{const r=h.map(c=>c.r).sort((a,b)=>a-b),n={};r.forEach(x=>n[x]=(n[x]||0)+1);const k=Object.values(n).sort((a,b)=>b-a),fl=h.every(c=>c.s==h[0].s),st=k.length==5&&(r[4]-r[0]==4||r.join()=='2,3,4,5,14');
+return st&&fl?(r[0]==10?['Royal flush',800]:['Straight flush',50]):k[0]==4?['Four of a kind',25]:k[0]==3&&k[1]==2?['Full house',9]:fl?['Flush',6]:st?['Straight',4]:k[0]==3?['Three of a kind',3]:k[0]==2&&k[1]==2?['Two pair',2]:Object.keys(n).some(x=>x>10&&n[x]==2)?['Jacks or better',1]:['No win',0]};
+const draw=final=>{screen('<h2>Video poker</h2><div id="h"></div><p>'+(final?'':'Click cards to hold, then draw.')+'</p>',[final?['Deal again',deal]:['Draw',()=>{h=h.map((c,i)=>held[i]?c:d.pop());draw(true);const[t,m]=rank();settle(stake*m,t+'.')}]]);
+h.forEach((c,i)=>{const b=document.createElement('button');b.innerHTML=show(c);if(held[i])b.className='on';b.disabled=final;b.onclick=()=>{held[i]=!held[i];b.classList.toggle('on')};$('h').append(b)})};
+function deal(){if(!take())return;lock(true);say('');d=deck();h=d.splice(0,5);held=[];draw()}
+screen('<h2>Video poker</h2><p>Jacks or better. Royal flush returns 800×.</p>',[['Deal',deal]])},
+
+'Prize wheel'(){const w=[0,1,0,2,0,1,0,3,0,1,0,2,0,5,0,0];
+screen('<h2>Prize wheel</h2><div class="big" id="w">🎡</div><p>Slices: 0×, 1×, 2×, 3× and 5×.</p>',[['Spin the wheel',()=>{if(!take())return;const m=w[R(w.length)];$('w').textContent=m+'×';settle(stake*m,'Wheel stopped on '+m+'×.')}]])},
+
+Shop(){const buy=(cost,fn,t)=>()=>{if(S.chips<cost)return say('Not enough chips.');S.chips-=cost;fn();say('Bought '+t+'.');hud()};
+const item=(t,d,c,f)=>[`${t}, ${d} (${c} chips)`,buy(c,f,t)];
+const eat=n=>()=>S.energy=Math.min(100,S.energy+n);
+screen('<h2>Snack bar</h2>',[item('🍿 Popcorn','+15 energy',20,eat(15)),item('🌭 Hot dog','+35 energy',40,eat(35)),item('🍔 Burger','+60 energy',65,eat(60)),item('🥩 Steak dinner','+100 energy',100,eat(100))]);
+$('table').insertAdjacentHTML('beforeend','<h2>Boosts</h2>');
+btns([item('🍀 Lucky charm','+25% on 10 wins',250,()=>S.charm+=10),item('✨ Golden ticket','doubles 1 win',200,()=>S.dbl++),item('🛡️ Shield','half back on 5 total losses',150,()=>S.shield+=5)]);
+$('table').insertAdjacentHTML('beforeend','<h2>Broke or hungry?</h2>');
+btns([['Work a shift (+100 chips, free meal)',()=>{if(S.chips>=100&&S.energy>=2)return say('Shifts are for when you’re under 100 chips or out of energy.');S.chips+=100;S.energy=50;say('Shift done.');hud()}]])}
+};
+function go(n){game=n;say('');$('betbar').hidden=n=='Shop';document.querySelectorAll('#nav button').forEach(b=>b.className=b.textContent==n?'on':'');G[n]()}
+btns(Object.keys(G).map(n=>[n,()=>go(n)]),$('nav'));
+[5,25,100,500].forEach((v,i)=>{btns([['+'+v,()=>{bet+=v;hud()}]],$('chips'));const b=$('chips').lastChild;b.className='chip';b.style.background=['#b3263e','#1f7a4d','#222','#6b2fa0'][i]});
+btns([['Clear',()=>{bet=5;hud()}],['+ 1 chip',()=>{bet+=1;hud()}]],$('chips'));
+$('reset').onclick=e=>{const b=e.target;if(b.textContent!='Click again to erase'){b.textContent='Click again to erase';return}S=fresh();bet=25;lock(false);b.textContent='Start over';hud();go('Slots')};
+hud();go(game);
+</script></body></html>
